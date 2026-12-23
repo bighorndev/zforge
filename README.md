@@ -14,6 +14,13 @@ Solana in your browser (mint, pump.fun curve, creator fees waiting), shows what 
 would earn in a month at today's network, and lets a holder register the shielded Zcash address their payouts go to,
 by signing a plain message with their Solana wallet. Signing moves nothing and costs nothing.
 
+**Anyone can launch a coin at [www.zforge.cash/launch](https://www.zforge.cash/launch).** It is an ordinary pump.fun coin
+whose pump.fun creator is the forge, the wallet that created $ZFORGE. pump.fun keeps one creator-fee vault per creator,
+so every coin launched there pays its creator fees into the same vault as $ZFORGE's, for the same machines. The launcher
+signs one transaction in their own wallet (create plus an optional dev buy of up to 5 SOL) and pays only that; the forge
+never signs anything to be named. The logo and details go to Arweave through ArDrive Turbo's free tier, straight from the
+browser. A launched coin is listed in the room only after its creator reads as the forge on Solana.
+
 **Status: stage 1 of 5, fees fill the budget.** No machine has been bought yet. The room's engine is built and tested
 against a stand-in miner on the bench, and the site's "Rehearsal" switch shows the room running on it. Nothing in
 rehearsal is real: it is always labelled as such.
@@ -38,10 +45,12 @@ message with the holder's Solana wallet. Shares too small to send are owed, not 
 You need Node 22 or newer. There are no dependencies (only `scripts/icons.mjs` needs sharp: `npm i --no-save sharp`).
 
 ```
-npm test             30 checks: the money maths, the books, payout rounds, the miner readers, Zcash addresses, registration
+npm test             36 checks: the money maths, the books, payout rounds, the miner readers, Zcash addresses, registration,
+                     launches (creator is the forge, the listing check, curves)
 npm run room         the engine and site on http://127.0.0.1:11411
 npm run bench        a stand-in Z15 Pro: web pages on :11412 (login root/root), cgminer API on :11413
 npm run rehearse     rebuilds web/data/rehearsal.json from the bench and today's network
+node scripts/sim-launch.mjs   builds launch transactions and simulates them on mainnet (nothing is sent)
 ```
 
 To read a real machine, set these before `npm run room`:
@@ -60,6 +69,10 @@ shielded, that the wallet signed it (Ed25519) and that the wallet holds the coin
 `.room/registrations/`; the live site keeps them in a private Vercel Blob store (`BLOB_READ_WRITE_TOKEN`), one new file per
 registration, the newest one counting.
 
+Launches are listed with `POST /api/launches` and `{ mint }`: the server reads the coin's pump.fun curve and lists it
+only if its creator is the forge (409 while Solana has not shown it yet). `GET /api/launches` returns the forge and the
+newest 60 coins. The forge is `FORGE` in `web/js/config.js`, or, left empty, the creator of $ZFORGE.
+
 The coin, the mining address, the hosting price and the split live in `room.config.json`. The books are
 `books.json` and `rounds.json`: an entry is accepted only with evidence anyone can check (a Solana signature, a Zcash
 transaction id, or an invoice's SHA-256).
@@ -77,10 +90,12 @@ transaction id, or an invoice's SHA-256).
 | `src/zaddr.js` | Zcash address rules, checked in the browser: only shielded addresses are accepted for payouts |
 | `src/coin.js` | The coin on Solana over plain JSON-RPC: is it live, its curve and creator, creator fees waiting, what a wallet holds |
 | `src/register.js` | Reads and verifies a signed payout-address registration |
-| `api/register.js` | The live site's registration function (Vercel) |
+| `src/launch.js` | Launching from the room: the create transaction naming the forge as creator, the dev buy quote, and the on-chain check before a coin is listed |
+| `src/chain.js`, `src/route.js` | Solana and pump.fun building blocks: transactions, lookup tables, curves and fees, buys |
+| `api/register.js`, `api/launches.js` | The live site's functions (Vercel): registration, and the list of launched coins |
 | `engine/` | The local server: polls the machine, meter, camera, pool and network, keeps a day of history, serves the site |
 | `tools/bench-z15.mjs` | The stand-in miner the engine and tests are run against |
-| `web/` | The site: the homepage (`index.html`, its sections at `/how-it-works`, `/numbers`, `/books`, `/payouts`, `/before-you-buy`) and the mining room dashboard (`room.html`, at `/room`). `scripts/publish.mjs` copies it with `src/` and `api/` to Vercel; the browser reads the network, prices, pool and coin itself |
+| `web/` | The site: the homepage (`index.html`, its sections at `/how-it-works`, `/numbers`, `/books`, `/payouts`, `/before-you-buy`) and the mining room dashboard (`room.html`, at `/room`, its launch panel at `/launch`). `web/js/wallet.js` connects any Wallet Standard wallet; `web/js/launch.js` and `web/js/host.js` build the launch and store its metadata on Arweave. `scripts/publish.mjs` copies it with `src/` and `api/` to Vercel; the browser reads the network, prices, pool and coin itself |
 
 ## Sources
 
@@ -89,6 +104,7 @@ transaction id, or an invoice's SHA-256).
 - Network: [Blockchair](https://api.blockchair.com/zcash/stats) and [2Miners](https://zec.2miners.com/api/stats).
 - Prices: NEAR Intents 1Click.
 - Solana: public RPC (publicnode, then api.mainnet-beta).
+- Launch metadata: Arweave through [ArDrive Turbo](https://ardrive.io) (free under 105 KiB).
 
 ## Before you buy
 
