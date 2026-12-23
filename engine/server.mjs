@@ -20,6 +20,9 @@ import * as src from './sources.mjs';
 import { readRegistration, verifyRegistration, record } from '../src/register.js';
 import { tokenBalance } from '../src/coin.js';
 import { isAddress } from '../src/chain.js';
+import { checkLaunch, checkStatus, forgeOf } from '../src/launch.js';
+import { CA, FORGE } from '../web/js/config.js';
+import { readdir } from 'node:fs/promises';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const WEB = join(ROOT, 'web'), LIB = join(ROOT, 'src'), STATE = join(ROOT, '.room');
@@ -68,10 +71,35 @@ function room() {
 const thin = (h) => h.filter((p, i) => i === h.length - 1 || Math.floor(p.t / 300_000) !== Math.floor((h[i + 1]?.t || 0) / 300_000));
 
 // the pages: the site at /, its sections at clean paths, the mining room (the dashboard) at /room
-const PAGES = { '/room': 'room.html', '/how-it-works': 'index.html', '/numbers': 'index.html', '/books': 'index.html', '/payouts': 'index.html', '/before-you-buy': 'index.html' };
+const PAGES = { '/room': 'room.html', '/launch': 'room.html', '/how-it-works': 'index.html', '/numbers': 'index.html', '/books': 'index.html', '/payouts': 'index.html', '/before-you-buy': 'index.html' };
 const MOVED = { '/dashboard': '/room', '/mining-room': '/room', '/room.html': '/room', '/index.html': '/' };
 const json = (res, code, body) => res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body));
-const REG = join(STATE, 'registrations');
+const REG = join(STATE, 'registrations'), LAUNCHES = join(STATE, 'launches');
+
+// coins launched from the mining room, each checked on chain (its creator is the forge) before it is kept
+async function launches(req, res) {
+  let forge = '';
+  try { forge = await forgeOf({ forge: FORGE, ca: CA }); } catch (e) { if (req.method === 'POST') return json(res, 503, { error: e.message }); }
+  if (req.method === 'GET') {
+    let names = [];
+    try { names = (await readdir(LAUNCHES)).filter((n) => n.endsWith('.json')); } catch { /* none yet */ }
+    const coins = (await Promise.all(names.map((n) => readFile(join(LAUNCHES, n), 'utf8').then(JSON.parse).catch(() => null)))).filter(Boolean);
+    coins.sort((a, b) => String(b.listedAt).localeCompare(String(a.listedAt)));
+    return json(res, 200, { forge, coins: coins.slice(0, 60) });
+  }
+  if (req.method !== 'POST') return json(res, 405, { error: 'GET the list, or POST { mint } to list a coin.' });
+  let body = '';
+  for await (const chunk of req) { body += chunk; if (body.length > 1024) return json(res, 413, { error: 'Too long.' }); }
+  let mint = '';
+  try { mint = String(JSON.parse(body)?.mint || ''); } catch { /* checked below */ }
+  if (!isAddress(mint)) return json(res, 400, { error: 'That is not a coin address.' });
+  if (existsSync(join(LAUNCHES, mint + '.json'))) return json(res, 200, { listed: true, mint, already: true });
+  let coin;
+  try { coin = await checkLaunch(mint, forge, { ca: CA }); } catch (e) { const status = checkStatus(e.message); return json(res, status, { error: status === 502 ? 'Solana did not answer. Try again in a moment.' : e.message }); }
+  await mkdir(LAUNCHES, { recursive: true });
+  await writeFile(join(LAUNCHES, mint + '.json'), JSON.stringify(coin, null, 2));
+  return json(res, 200, { listed: true, ...coin });
+}
 
 async function register(req, res, url) {
   if (req.method === 'GET') {
@@ -97,6 +125,7 @@ async function register(req, res, url) {
 createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   let path = decodeURIComponent(url.pathname);
+  if (path === '/api/launches') { await launches(req, res).catch((e) => json(res, 500, { error: e.message })); return; }
   if (path === '/api/register') { await register(req, res, url).catch((e) => json(res, 500, { error: e.message })); return; }
   if (MOVED[path]) { res.writeHead(308, { location: MOVED[path] }).end(); return; }
   if (PAGES[path]) path = '/' + PAGES[path];
