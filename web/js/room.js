@@ -1,16 +1,19 @@
 // The mining room dashboard (/room). The room itself is painted by roomkit.js, the same as the homepage's look into
 // it. On top of that, the things a holder uses: the coin read live from Solana (mint, curve, creator fees waiting,
 // the budget they fill), the Zcash network and one machine's day, a wallet's holding and its share of the mining,
-// and registering a shielded payout address by signing with the Solana wallet. Signing moves nothing.
+// registering a shielded payout address by signing with the Solana wallet (signing moves nothing), and launching a
+// pump.fun coin whose creator is the forge, so its fees fund the same machines.
 import { $, $$, esc, chrome, short } from './ui.js';
 import { cards } from './fx.js';
-import { CA, X } from './config.js';
+import { CA, X, FORGE } from './config.js';
 import { S, startRoom, nf, zecT, usdT, rateT, dl, ago, getJSON } from './roomkit.js';
 import { machineDay, machineMonth, budget, MACHINE, SPLIT } from '../lib/forge.js';
-import { coinStatus, creatorFees, tokenBalance } from '../lib/coin.js';
+import { coinStatus, creatorFees, tokenBalance, curvesOf } from '../lib/coin.js';
 import { payoutAddress } from '../lib/zaddr.js';
 import { registerMessage, MIN_TOKENS, TOKEN_UNIT } from '../lib/payout.js';
-import { base58, isAddress } from '../lib/chain.js';
+import { base58, isAddress, utf8, LIMIT } from '../lib/chain.js';
+import * as W from './wallet.js';
+import { launch, list, devQuote, launchCost, DEV_BUY_MAX_SOL } from './launch.js';
 
 chrome();
 cards();
@@ -36,7 +39,7 @@ async function readCoin() {
   if (!CA) { coin = { unset: true }; paintCoin(); return; }
   try { coin = await coinStatus(CA); } catch (e) { coin = { error: e.message }; }
   if (coin.creator) { try { fees = await creatorFees(coin.creator); } catch { /* keep the last read */ } }
-  paintCoin(); paintShare();
+  paintCoin(); paintShare(); paintLaunch();
 }
 const supplyRaw = () => (coin?.supplyRaw ? BigInt(coin.supplyRaw) : 1_000_000_000n * TOKEN_UNIT); // pump.fun coins: 1B, 6 decimals
 
@@ -69,7 +72,8 @@ function paintCoin() {
   $('#fundBar').setAttribute('aria-valuenow', String(Math.round(pct * 100)));
   $('#fundHave').textContent = `${usdT(have)} of ${usdT(b.totalUsd)}`;
   $('#fundLeft').textContent = have >= b.totalUsd ? 'Funded' : `${usdT(b.totalUsd - have)} to go`;
-  $('#coinNote').textContent = coin?.at ? `Read from Solana in your browser ${ago(coin.at)}: the mint, its pump.fun curve and the creator fees waiting to be claimed.` : 'Read from Solana in your browser: the mint, its pump.fun curve and the creator fees waiting to be claimed.';
+  const what = 'the mint, its pump.fun curve and the creator fees waiting to be claimed, from $ZFORGE and every coin launched here';
+  $('#coinNote').textContent = coin?.at ? `Read from Solana in your browser ${ago(coin.at)}: ${what}.` : `Read from Solana in your browser: ${what}.`;
 }
 
 /* ---------- the Zcash network, and one machine on it ---------- */
@@ -132,13 +136,13 @@ $('#wForm').addEventListener('submit', (e) => {
   lookUp(a);
 });
 
-/* ---------- connecting a Solana wallet ---------- */
-const WALLETS = [
-  { name: 'Phantom', get: () => (window.phantom?.solana?.isPhantom ? window.phantom.solana : null), open: (u) => `https://phantom.app/ul/browse/${encodeURIComponent(u)}?ref=${encodeURIComponent(location.origin)}`, site: 'https://phantom.com' },
-  { name: 'Solflare', get: () => (window.solflare?.isSolflare ? window.solflare : null), open: (u) => `https://solflare.com/ul/v1/browse/${encodeURIComponent(u)}?ref=${encodeURIComponent(location.origin)}`, site: 'https://solflare.com' },
-  { name: 'Backpack', get: () => (window.backpack?.isBackpack ? window.backpack : null), site: 'https://backpack.app' },
+/* ---------- connecting a Solana wallet (Wallet Standard: Phantom, Solflare, Backpack and the rest) ---------- */
+const PHONE = [
+  { name: 'Phantom', open: (u) => `https://phantom.app/ul/browse/${encodeURIComponent(u)}?ref=${encodeURIComponent(location.origin)}`, site: 'https://phantom.com' },
+  { name: 'Solflare', open: (u) => `https://solflare.com/ul/v1/browse/${encodeURIComponent(u)}?ref=${encodeURIComponent(location.origin)}`, site: 'https://solflare.com' },
+  { name: 'Backpack', site: 'https://backpack.app' },
 ];
-let wallet = null;
+let wallet = null; // { address, name }
 const menu = $('#wMenu'), wbtn = $('#walletBtn');
 const closeMenu = () => { menu.hidden = true; wbtn.setAttribute('aria-expanded', 'false'); };
 function openMenu(html) {
@@ -150,53 +154,46 @@ function paintWallet() {
   $('#walletLabel').textContent = wallet ? short(wallet.address, 4) : 'Connect wallet';
   $('#wConnect').textContent = wallet ? `Use ${short(wallet.address, 4)}` : 'Connect your wallet';
 }
-async function connect(w) {
+W.onChange((address) => {
+  const was = wallet?.address;
+  wallet = address ? { address, name: W.walletName() } : null;
+  paintWallet(); paintSign(); paintLaunch();
+  if (address && address !== was) { $('#wInput').value = address; lookUp(address); }
+});
+async function connect(name) {
   closeMenu();
-  const p = w.get();
-  if (!p) return;
-  try { await p.connect(); } catch { badge($('#shareBadge'), 'no', 'Not connected'); return; }
-  const address = p.publicKey?.toString();
-  if (!isAddress(address)) return;
-  wallet = { provider: p, address, name: w.name };
-  p.on?.('disconnect', () => { wallet = null; paintWallet(); paintSign(); });
-  p.on?.('accountChanged', (pk) => { if (pk) { wallet.address = pk.toString(); paintWallet(); lookUp(wallet.address); } });
-  paintWallet();
-  $('#wInput').value = address;
-  lookUp(address);
+  try { await W.connect(name); } catch (e) { openMenu(`<p>${esc(e.message)}</p><button type="button" role="menuitem" data-w="${esc(name)}">Try ${esc(name)} again</button>`); }
 }
 function chooseWallet() {
   if (wallet) {
     openMenu(`<p>${esc(wallet.name)} · <span class="mono">${esc(short(wallet.address, 6))}</span></p><button type="button" role="menuitem" data-act="copy">Copy address</button><button type="button" role="menuitem" data-act="off">Disconnect</button>`);
     return;
   }
-  const found = WALLETS.filter((w) => w.get());
-  if (found.length === 1) { connect(found[0]); return; }
-  if (found.length) { openMenu(`<p>Choose a wallet</p>${found.map((w) => `<button type="button" role="menuitem" data-w="${w.name}">${w.name}</button>`).join('')}`); return; }
+  const found = W.wallets();
+  if (found.length === 1) { connect(found[0].name); return; }
+  if (found.length) { openMenu(`<p>Choose a wallet</p>${found.map((w) => `<button type="button" role="menuitem" data-w="${esc(w.name)}">${w.icon ? `<img src="${esc(w.icon)}" alt="">` : ''}${esc(w.name)}</button>`).join('')}`); return; }
   const phone = matchMedia('(pointer: coarse)').matches;
   openMenu(phone
-    ? `<p>Open this page in your wallet's browser to connect.</p>${WALLETS.filter((w) => w.open).map((w) => `<a role="menuitem" href="${esc(w.open(location.href))}">Open in ${w.name}</a>`).join('')}<button type="button" role="menuitem" data-act="paste">Paste an address instead</button>`
-    : `<p>No Solana wallet found in this browser.</p>${WALLETS.map((w) => `<a role="menuitem" href="${w.site}" target="_blank" rel="noopener">Get ${w.name}</a>`).join('')}<button type="button" role="menuitem" data-act="paste">Paste an address instead</button>`);
+    ? `<p>Open this page in your wallet's browser to connect.</p>${PHONE.filter((w) => w.open).map((w) => `<a role="menuitem" href="${esc(w.open(location.href))}">Open in ${w.name}</a>`).join('')}<button type="button" role="menuitem" data-act="paste">Paste an address instead</button>`
+    : `<p>No Solana wallet found in this browser.</p>${PHONE.map((w) => `<a role="menuitem" href="${w.site}" target="_blank" rel="noopener">Get ${w.name}</a>`).join('')}<button type="button" role="menuitem" data-act="paste">Paste an address instead</button>`);
 }
 wbtn.addEventListener('click', (e) => { e.stopPropagation(); if (!menu.hidden) closeMenu(); else chooseWallet(); });
-$('#wConnect').addEventListener('click', (e) => { e.stopPropagation(); if (wallet) { $('#wInput').value = wallet.address; lookUp(wallet.address); } else { scrollTo({ top: 0, behavior: 'smooth' }); chooseWallet(); } });
+$('#wConnect').addEventListener('click', (e) => { e.stopPropagation(); if (wallet) { $('#wInput').value = wallet.address; lookUp(wallet.address); } else chooseWallet(); });
 menu.addEventListener('click', async (e) => {
   e.stopPropagation();
   const b = e.target.closest('[data-w], [data-act]');
   if (!b) return;
-  if (b.dataset.w) { connect(WALLETS.find((w) => w.name === b.dataset.w)); return; }
+  if (b.dataset.w) { connect(b.dataset.w); return; }
   const act = b.dataset.act;
   closeMenu();
   if (act === 'copy') { try { await navigator.clipboard.writeText(wallet.address); } catch { /* the address shows in the field below */ } }
-  if (act === 'off') { try { await wallet.provider.disconnect?.(); } catch { /* gone either way */ } wallet = null; paintWallet(); paintSign(); }
+  if (act === 'off') await W.disconnect();
   if (act === 'paste') { $('#sharePanel').scrollIntoView({ behavior: 'smooth', block: 'center' }); setTimeout(() => $('#wInput').focus(), 400); }
 });
 document.addEventListener('click', (e) => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { closeMenu(); wbtn.focus(); } });
-// a wallet that already trusts this site connects without a prompt
-for (const w of WALLETS) {
-  const p = w.get();
-  if (p?.connect) { p.connect({ onlyIfTrusted: true }).then(() => { if (!wallet && isAddress(p.publicKey?.toString())) connect(w); }).catch(() => {}); break; }
-}
+// a wallet this site was approved in before reconnects without a popup
+W.resume();
 
 /* ---------- the payout address, and registering it ---------- */
 const SAMPLE_UA = 'u1snf9yr883aj2hm8pksp9aymnqdwzy42rpzuffevj35hhxeckays5pcpeq7vy2mtgzlcuc4mnh9443qnuyje0yx6h59angywka4v2ap6kchh2j96ezf9w0c0auyz3wwts2lx5gmk2sk9'; // a ZIP-316 test vector, not anyone's wallet
@@ -233,12 +230,11 @@ async function signAndRegister() {
   btn.disabled = true; btn.textContent = 'Waiting for your wallet';
   let signature;
   try {
-    const out = await wallet.provider.signMessage(new TextEncoder().encode(message), 'utf8');
-    signature = Uint8Array.from(out instanceof Uint8Array ? out : out?.signature ?? []);
-    if (signature.length !== 64) throw new Error('no signature');
-  } catch {
+    signature = await W.signMessage(message);
+    if (signature.length !== 64) throw new Error('Your wallet returned no signature.');
+  } catch (e) {
     btn.textContent = 'Sign and register'; paintSign();
-    verdict($('#regVerdict'), false, 'Not signed', `${wallet.name} did not sign`, [['no', 'Nothing was sent', 'Your wallet closed without signing. Nothing moved and nothing was kept.']]);
+    verdict($('#regVerdict'), false, 'Not signed', `${wallet?.name || 'Your wallet'} did not sign`, [['no', 'Nothing was sent', `${e.message} Nothing moved and nothing was kept.`]]);
     return;
   }
   btn.textContent = 'Registering';
@@ -261,8 +257,195 @@ $('#zForm').addEventListener('submit', (e) => { e.preventDefault(); checkZ($('#z
 $$('#zSamples button').forEach((b) => b.addEventListener('click', () => { $('#zInput').value = b.dataset.z === 'ua' ? SAMPLE_UA : SAMPLE_T; checkZ($('#zInput').value); }));
 $('#signBtn').addEventListener('click', signAndRegister);
 
+/* ---------- launching a coin whose creator is the forge ---------- */
+// the forge: set in config, else whoever created $ZFORGE (read from its pump.fun curve above)
+const forgeAddr = () => (FORGE && isAddress(FORGE) ? FORGE : coin?.live && coin.creator ? coin.creator : '');
+const STEPS = ['Checking your wallet', 'Saving the logo and details to Arweave', 'Confirm in your wallet', 'Launching on pump.fun', 'Listing it in the mining room'];
+let busy = false, note = null, logo = null, logoUrl = '', quoteSeq = 0, quoteTimer = 0, launched = null;
+const justListed = []; // listed from this page: shown at once, before the list's short cache catches up
+
+function devSol() {
+  const v = $('#lDev').value.trim().replace(',', '.');
+  if (!v) return 0;
+  return /^\d*\.?\d*$/.test(v) && v !== '.' ? Number(v) : NaN;
+}
+const devProblem = (sol) => (Number.isNaN(sol) ? 'Enter the dev buy in SOL, like 0.5.' : sol > DEV_BUY_MAX_SOL ? `The dev buy is at most ${DEV_BUY_MAX_SOL} SOL.` : sol > 0 && sol < 0.001 ? 'Use at least 0.001 SOL, or leave it empty.' : '');
+
+function paintLaunch() {
+  const forge = forgeAddr(), sol = devSol(), solBad = devProblem(sol);
+  if (!coin) badge($('#launchBadge'), 'maybe', 'Reading');
+  else if (!forge) badge($('#launchBadge'), 'maybe', 'Opens with $ZFORGE');
+  else badge($('#launchBadge'), 'ok', 'Open');
+  $('#lKv').innerHTML = dl([
+    ['Creator', forge ? `${solscan('account', forge)} <span class="muted">the forge</span>` : 'the forge, once $ZFORGE is on Solana'],
+    ['Creator fees', 'to the forge, for the machines'],
+    ['From your wallet', solBad ? '–' : sol > 0 ? `about ${nf(launchCost(sol), 4)} SOL, ${nf(sol, 4)} of it the dev buy` : `about ${nf(launchCost(0), 4)} SOL in fees and rent`],
+  ]);
+  const btn = $('#lBtn');
+  btn.disabled = busy || !forge || !!solBad;
+  btn.textContent = busy ? 'Launching' : 'Launch on pump.fun';
+  const st = $('#lState');
+  st.classList.toggle('is-bad', !!note?.bad);
+  st.textContent = busy ? 'Keep this page open until it is done.'
+    : note ? note.text
+    : !forge ? 'Launches open once $ZFORGE is on Solana.'
+    : solBad ? solBad
+    : !wallet ? 'Connect your wallet to launch.'
+    : `Signs as ${short(wallet.address, 4)} in ${wallet.name}.`;
+}
+async function paintQuote() {
+  const q = $('#lQuote'), sol = devSol(), bad = devProblem(sol), seq = ++quoteSeq;
+  $('#lDev').classList.toggle('is-bad', !!bad);
+  paintLaunch();
+  if (bad) { q.textContent = bad; return; }
+  if (!sol) { q.textContent = 'No dev buy. You can buy after launch like anyone else.'; return; }
+  q.textContent = 'Reading pump.fun';
+  try {
+    const { pct } = await devQuote(sol);
+    if (seq !== quoteSeq) return;
+    q.innerHTML = `${esc(nf(sol, 4))} SOL buys about <b>${nf(pct, 2)}%</b> of the supply, first, in the launch itself.`;
+  } catch { if (seq === quoteSeq) q.textContent = 'pump.fun did not answer just now. The quote shows when it does.'; }
+}
+$('#lDev').addEventListener('input', () => { note = null; clearTimeout(quoteTimer); quoteTimer = setTimeout(paintQuote, 250); });
+
+// the logo: chosen or dropped, previewed here, shrunk and stored on Arweave only when launching
+function setLogo(f) {
+  if (!f) return;
+  if (!/^image\/(png|jpe?g|gif|webp)$/.test(f.type)) { note = { text: 'Use a PNG, JPG, GIF or WebP image.', bad: true }; paintLaunch(); return; }
+  if (f.size > 15 * 1024 * 1024) { note = { text: 'That image is over 15 MB. Use a smaller one.', bad: true }; paintLaunch(); return; }
+  logo = f; note = null;
+  if (logoUrl) URL.revokeObjectURL(logoUrl);
+  logoUrl = URL.createObjectURL(f);
+  $('#lPreview').src = logoUrl; $('#lPreview').hidden = false; $('#lEmpty').hidden = true;
+  paintLaunch();
+}
+$('#lFile').addEventListener('change', (e) => setLogo(e.target.files[0]));
+const drop = $('#lDrop');
+drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('is-over'); setLogo(e.dataTransfer?.files?.[0]); });
+$$('#lName, #lSymbol').forEach((el) => el.addEventListener('input', () => { el.classList.remove('is-bad'); if (note) { note = null; paintLaunch(); } }));
+
+const row = (k, b, html) => `<li><span class="mk ${k}">${ICON[k]}</span><div><b>${esc(b)}</b><small>${html}</small></div><span></span></li>`;
+function result(kind, title, sub, label, body) {
+  const el = $('#lResult');
+  el.hidden = false;
+  el.innerHTML = `<div class="v-head"><div><div class="v-name">${esc(title)}</div><div class="v-sub">${esc(sub)}</div></div><span class="v-badge ${kind}">${esc(label)}</span></div>${body}`;
+}
+function steps(i, title) {
+  result('maybe', 'Launching', title, 'Working', `<ol class="l-steps">${STEPS.map((t, j) => `<li class="${j < i ? 'is-done' : j === i ? 'is-now' : ''}">${j < i ? `<span class="mk ok">${ICON.ok}</span>` : j === i ? '<span class="spinner" aria-hidden="true"></span>' : '<i aria-hidden="true"></i>'}${esc(t)}</li>`).join('')}</ol>`);
+}
+
+$('#lForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const forge = forgeAddr();
+  if (busy || !forge) return;
+  if (!wallet) { chooseWallet(); return; }
+  const name = $('#lName').value.trim(), symbol = $('#lSymbol').value.trim().toUpperCase().replace(/^\$/, ''), sol = devSol();
+  const stop = (el, text) => { el?.classList.add('is-bad'); el?.focus(); note = { text, bad: true }; paintLaunch(); };
+  if (!logo) return stop(null, 'Add a logo first.');
+  if (!name) return stop($('#lName'), 'Add a name.');
+  if (utf8(name).length > LIMIT.name) return stop($('#lName'), `The name is at most ${LIMIT.name} letters.`);
+  if (!symbol) return stop($('#lSymbol'), 'Add a ticker.');
+  if (utf8(symbol).length > LIMIT.symbol) return stop($('#lSymbol'), `The ticker is at most ${LIMIT.symbol} letters.`);
+  if (devProblem(sol)) return stop($('#lDev'), devProblem(sol));
+  busy = true; note = null; paintLaunch();
+  const label = `${name} · $${symbol}`;
+  steps(0, label);
+  try {
+    const out = await launch({
+      forge, name, symbol, file: logo, devBuy: sol,
+      desc: $('#lDesc').value, twitter: $('#lX').value, telegram: $('#lTg').value, website: $('#lWeb').value,
+      step: (t) => { const i = STEPS.indexOf(t); if (i >= 0) steps(i, label); },
+      log: (line) => console.info('[launch]', line),
+    });
+    result('ok', `${name} is live`, `$${symbol} · ${short(out.mint, 6)}`, 'Launched', `<ul class="v-rows">${[
+      row('ok', 'On pump.fun', `<a href="https://pump.fun/coin/${esc(out.mint)}" target="_blank" rel="noopener">Open its page</a>${out.sig ? ` · <a href="https://solscan.io/tx/${esc(out.sig)}" target="_blank" rel="noopener">the launch on Solscan</a>` : ''}`),
+      row('ok', 'The forge is its creator', 'Its creator fees land in the same vault as $ZFORGE\'s and pay for the same machines.'),
+      out.listed ? row('ok', 'Listed here', 'Checked on Solana and added to the list beside this form.') : row('maybe', 'Not listed yet', 'Solana has not shown it to the list yet. This page keeps asking, and it shows up here once it does.'),
+    ].join('')}</ul>`);
+    if (!out.listed) pending(out.mint, true);
+    else if (out.listed.name) justListed.unshift(out.listed);
+    $('#lForm').reset(); logo = null; $('#lPreview').hidden = true; $('#lEmpty').hidden = false;
+    paintQuote();
+    readLaunched();
+  } catch (err) {
+    result('no', 'Not launched', label, 'Stopped', `<ul class="v-rows">${row('no', 'What happened', esc(err.message))}</ul>`);
+  }
+  busy = false; paintLaunch();
+});
+
+// a launch whose listing did not go through is kept in this browser and asked for again on every refresh
+function pending(mint, add) {
+  let all = [];
+  try { all = JSON.parse(localStorage.getItem('zforge:unlisted') || '[]').filter(isAddress); } catch { /* storage off */ }
+  if (mint) all = add ? [...new Set([...all, mint])] : all.filter((m) => m !== mint);
+  try { localStorage.setItem('zforge:unlisted', JSON.stringify(all.slice(-10))); } catch { /* storage off */ }
+  return all;
+}
+async function listPending() {
+  for (const mint of pending()) {
+    try { const r = await list(mint, 1); pending(mint, false); if (r?.name) justListed.unshift(r); } catch (e) { if (e.final) pending(mint, false); }
+  }
+}
+
+// the coins launched here, each read live from its pump.fun curve
+async function readLaunched() {
+  await listPending();
+  let j;
+  try { j = await getJSON('/api/launches', 10_000); } catch {
+    if (!launched) $('#lList').innerHTML = '<li class="l-empty">The list did not load. It tries again in a minute.</li>';
+    return;
+  }
+  const coins = Array.isArray(j?.coins) ? j.coins : [];
+  launched = [...justListed.filter((x) => !coins.some((y) => y.mint === x.mint)), ...coins];
+  paintLaunched({});
+  if (launched.length) { try { paintLaunched(await curvesOf(launched.map((x) => x.mint))); } catch { /* shown without progress */ } }
+}
+function paintLaunched(curves) {
+  $('#lCount').textContent = launched.length ? `${launched.length} coin${launched.length === 1 ? '' : 's'}` : '';
+  if (!launched.length) { $('#lList').innerHTML = '<li class="l-empty">No coins launched here yet. The first one shows up here once Solana confirms it.</li>'; return; }
+  $('#lList').innerHTML = launched.slice(0, 24).map((x) => {
+    const cv = curves[x.mint];
+    const pic = /^https:\/\//.test(x.image || '') ? `<img class="l-pic" src="${esc(x.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="l-pic">${esc(String(x.symbol || '?').slice(0, 2))}</span>`;
+    const prog = cv ? `<span>${cv.complete ? 'Graduated' : `${nf(cv.progress * 100, 1)}%`}</span><span class="l-mini" aria-hidden="true"><i style="width:${(cv.progress * 100).toFixed(1)}%"></i></span>` : '';
+    return `<li>${pic}<div class="l-who"><b>${esc(x.name)}</b><small>$${esc(x.symbol)} · <a href="https://solscan.io/token/${esc(x.mint)}" target="_blank" rel="noopener">${esc(short(x.mint, 4))}</a> · ${esc(ago(Date.parse(x.listedAt)))}</small></div><div class="l-side"><a class="l-trade" href="https://pump.fun/coin/${esc(x.mint)}" target="_blank" rel="noopener">Trade</a>${prog}</div></li>`;
+  }).join('');
+}
+
+// /launch is this page, opened at the launch panel
+const atLaunch = () => location.pathname === '/launch';
+function markNav() {
+  $$('.nav a').forEach((a) => {
+    const on = a.getAttribute('href') === (atLaunch() ? '/launch' : '/room');
+    a.classList.toggle('is-on', on);
+    if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  });
+}
+const toLaunch = (smooth) => $('#launch').scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' });
+$$('a[href="/launch"], a[href="/room"]').forEach((a) => a.addEventListener('click', (e) => {
+  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+  e.preventDefault();
+  const to = a.getAttribute('href');
+  if (location.pathname !== to) history.pushState(null, '', to);
+  markNav();
+  if (to === '/launch') toLaunch(true); else scrollTo({ top: 0, behavior: 'smooth' });
+}));
+addEventListener('popstate', () => { markNav(); if (atLaunch()) toLaunch(true); else scrollTo({ top: 0, behavior: 'smooth' }); });
+markNav();
+if (atLaunch()) {
+  // the room paints in above the panel after load, so land again until the visitor scrolls themselves
+  let held = false;
+  const hold = () => { held = true; };
+  ['wheel', 'touchstart', 'keydown', 'mousedown'].forEach((t) => addEventListener(t, hold, { once: true, passive: true }));
+  const land = () => { if (!held) toLaunch(false); };
+  land(); document.fonts?.ready.then(land); addEventListener('load', land);
+  [400, 1200, 2500].forEach((ms) => setTimeout(land, ms));
+  setTimeout(hold, 6000);
+}
+
 /* ---------- start ---------- */
-paintCoin(); paintShare(); paintSign(); paintWallet();
+paintCoin(); paintShare(); paintSign(); paintWallet(); paintLaunch(); paintQuote();
 startRoom({ onRefresh: () => { paintNet(); paintCoin(); paintShare(); } });
-readCoin();
-setInterval(() => { if (!document.hidden) readCoin(); }, 60_000);
+readCoin(); readLaunched();
+setInterval(() => { if (!document.hidden) { readCoin(); readLaunched(); } }, 60_000);
