@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZFORGE · Your coin mines Zcash</title>
+<meta name="description" content="Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.">
+<meta name="theme-color" content="#101215">
+<meta property="og:title" content="ZFORGE · Your coin mines Zcash">
+<meta property="og:description" content="Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.">
+<meta property="og:image" content="img/og-logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="img/favicon.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/rethink-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body class="home">
+<header class="bar" id="bar">
+  <a class="brand" href="#top" aria-label="ZFORGE home"><span class="roundel"><img src="img/logo.png" alt="" width="256" height="256"></span><span class="word">ZFORGE</span></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#how">How it works</a>
+    <a href="#room">Mining room</a>
+    <a href="#numbers">Numbers</a>
+    <a href="#books">Books</a>
+    <a href="#payouts">Payouts</a>
+  </nav>
+  <div class="bar-end">
+    <button class="ca" type="button" data-ca hidden></button>
+    <a class="xbtn" data-x href="#" target="_blank" rel="noopener" aria-label="ZFORGE on X" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.730-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="btn btn-outline" href="#numbers">The budget</a>
+    <a class="btn btn-zec" href="#room">Mining room</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="orb" aria-hidden="true"><canvas id="miner"></canvas></div>
+    <div class="wrap">
+      <div class="hero-copy">
+        <span class="eyebrow in" style="--d:.05s">A Solana coin with a Zcash miner</span>
+        <h1 id="hero-title" class="in" style="--d:.12s">Your coin<br>mines Zcash.</h1>
+        <p class="lede in" style="--d:.22s">Creator fees buy a real Zcash ASIC and pay for its power. The machine mines ZEC around the clock, and after costs a disclosed share goes to holders, in ZEC.</p>
+        <div class="hero-cta in" style="--d:.3s">
+          <a class="btn btn-zec" href="#room">Enter the mining room</a>
+          <a class="btn btn-line" href="#how">How it works</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="rails" aria-label="Built on">
+    <div class="wrap">
+      <p class="rv">Built on what already runs</p>
+      <ul class="rv" style="--d:.06s">
+        <li><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.2 5h14l-2.4 3H3.8zM3.8 10.5h14l2.4 3h-14zM6.2 16h14l-2.4 3H3.8z"/></svg>Solana</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.6 8.6l4.8 6.8"/></svg>pump.fun</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="3.6"/><path d="M15 9h3M15 12h3M15 15h3"/></svg>Antminer Z15 Pro</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="5"/></svg>2Miners pool</li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8.5 8h7l-7 8h7M12 5.5V8M12 16v2.5"/></svg>Zcash</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="strip" aria-label="Right now">
+    <div class="wrap">
+      <div class="stat"><span class="kicker"><span class="dot live" id="stDot"></span>Stage</span><div class="val" id="stStage">Funding</div><p id="stStageSub">Creator fees fill the budget for machine one.</p></div>
+      <div class="stat"><span class="kicker">Zcash network</span><div class="val num" id="stNet">41.0<small>GSol/s</small></div><p id="stNetSub">Every miner on Zcash, last 24 hours.</p></div>
+      <div class="stat"><span class="kicker">One Z15 Pro, today</span><div class="val num" id="stDay">0.029<small>ZEC a day</small></div><p id="stDaySub">Before power, at today's network.</p></div>
+      <div class="stat"><span class="kicker">ZEC</span><div class="val num" id="stPrice">$710</div><p id="stPriceSub">Live from NEAR Intents.</p></div>
+    </div>
+  </section>
+
+  <section class="sec" id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <span class="eyebrow">How it works</span>
+          <h2 id="how-title">Trading buys the machine.<br><em>The machine mines ZEC.</em></h2>
+        </div>
+        <p>Most coins pay their fees out and that is the end of it. ZFORGE turns them into hardware that keeps producing ZEC after the trading slows, and puts every part of it where you can watch.</p>
+      </div>
+      <div class="steps">
+        <article class="card step lit rv" style="--d:0s">
+          <canvas data-step="fees" aria-hidden="true"></canvas>
+          <div class="step-body">
+            <span class="kicker">01</span>
+            <h3>Fees fill the budget</h3>
+            <p>The coin's creator fees go toward a published budget: the machine, its freight, three months of hosted power and the camera that films it.</p>
+          </div>
+        </article>
+        <article class="card step lit rv" style="--d:.07s">
+          <canvas data-step="rack" aria-hidden="true"></canvas>
+          <div class="step-body">
+            <span class="kicker">02</span>
+            <h3>The machine is racked</h3>
+            <p>Once funded, an Antminer Z15 Pro is bought and racked at a hosting site. The invoice goes in the books and the camera goes live.</p>
+          </div>
+        </article>
+        <article class="card step lit rv" style="--d:.14s">
+          <canvas data-step="mine" aria-hidden="true"></canvas>
+          <div class="step-body">
+            <span class="kicker">03</span>
+            <h3>It mines Zcash</h3>
+            <p>840 KSol/s pointed at a public pool, around the clock. Its hashrate, temperatures, power draw and every pool payout show in the room.</p>
+          </div>
+        </article>
+        <article class="card step lit rv" style="--d:.21s">
+          <canvas data-step="pay" aria-hidden="true"></canvas>
+          <div class="step-body">
+            <span class="kicker">04</span>
+            <h3>Holders are paid in ZEC</h3>
+            <p>Each month power and hosting are paid first. Of what is left, 70% goes to eligible holders in shielded ZEC and 30% is kept for upkeep and the next machine.</p>
+          </div>
+        </article>
+      </div>
+      <div class="card story rv">
+        <span class="kicker">The first build</span>
+        <ol>
+          <li><b>One coin, one machine.</b> <span>Prove it runs, in public, before anything grows into a launchpad.</span></li>
+          <li><b>Fees build, mining pays.</b> <span>Creator fees only ever buy hardware and its first power. Holder payouts come from what the machine mines.</span></li>
+          <li><b>Costs before payouts.</b> <span>A month that does not cover its power pays nothing, and the shortfall comes off the next month first.</span></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="room" aria-labelledby="room-title">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <span class="eyebrow">The mining room</span>
+          <h2 id="room-title">One machine, on camera.<br><em>Every number read live.</em></h2>
+        </div>
+        <p id="roomLede">The camera, the machine's own readings, the pool account, the power meter and the ZEC it has paid. Each is read from its source, never typed in.</p>
+      </div>
+      <div class="card room rv" id="roomCard">
+        <div class="room-top">
+          <span class="tag"><span class="dot" id="roomDot"></span><span id="roomTag">Live</span></span>
+          <div class="samples seg" id="roomMode" role="group" aria-label="What the room shows">
+            <button type="button" data-mode="live" aria-pressed="true" class="is-on">Live</button>
+            <button type="button" data-mode="rehearsal" aria-pressed="false">Rehearsal</button>
+          </div>
+        </div>
+        <ol class="stages" id="stages" aria-label="Where the operation stands"></ol>
+        <div class="room-grid">
+          <figure class="cam" id="cam">
+            <canvas id="camCanvas" aria-hidden="true"></canvas>
+            <img id="camImg" alt="The mining room camera" hidden>
+            <iframe id="camFrame" title="The mining room camera" allow="autoplay; encrypted-media" hidden></iframe>
+            <figcaption class="cam-hud"><span class="rec"><i></i><b id="camLabel">CAM 01</b></span><span class="mono" id="camClock"></span></figcaption>
+            <p class="cam-note" id="camNote">No machine racked yet. This is its slot.</p>
+          </figure>
+          <div class="machine" id="machine">
+            <div class="m-head"><span class="kicker">Machine</span><span class="m-model" id="mModel">Antminer Z15 Pro</span></div>
+            <div class="m-rate"><b class="num" id="mRate">–</b><span>KSol/s</span></div>
+            <p class="m-sub" id="mSub">Rated 840 KSol/s at 2,780 W. Read from the machine itself once it is racked.</p>
+            <div class="spark-box"><canvas id="spark" aria-hidden="true"></canvas><span class="spark-k" id="sparkK">Last 24 hours</span></div>
+            <ul class="boards" id="mBoards"></ul>
+            <dl class="m-dl" id="mDl"></dl>
+          </div>
+        </div>
+        <div class="tiles">
+          <div class="tile" id="tPool"><span class="kicker">Pool</span><div class="t-val num" id="tPoolVal">–</div><div class="t-unit" id="tPoolUnit">KSol/s at 2Miners</div><dl id="tPoolDl"></dl></div>
+          <div class="tile" id="tPower"><span class="kicker">Power</span><div class="t-val num" id="tPowerVal">–</div><div class="t-unit" id="tPowerUnit">watts on the wall</div><dl id="tPowerDl"></dl></div>
+          <div class="tile is-zec" id="tMined"><span class="kicker">ZEC received</span><div class="t-val num" id="tMinedVal">0</div><div class="t-unit">ZEC paid by the pool</div><dl id="tMinedDl"></dl></div>
+          <div class="tile" id="tPaid"><span class="kicker">Paid to holders</span><div class="t-val num" id="tPaidVal">0</div><div class="t-unit">ZEC in holder rounds</div><dl id="tPaidDl"></dl></div>
+        </div>
+        <p class="fees-note" id="roomNote">Network and price are live. Machine, pool and power read from their sources once the machine is racked.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="numbers" aria-labelledby="numbers-title">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <span class="eyebrow">Numbers</span>
+          <h2 id="numbers-title">What one machine mines,<br><em>and what it costs to get there.</em></h2>
+        </div>
+        <p>Both sums start from today's Zcash network and price, read live. Move them to see how the month changes. A single machine's month swings with the pool's luck, so treat every figure here as an estimate.</p>
+      </div>
+      <div class="checker">
+        <div class="card check-card rv">
+          <span class="kicker">One Z15 Pro, a month</span>
+          <h3>Mined, less power, split.</h3>
+          <div class="samples" id="calcPresets" role="group" aria-label="Examples"><span>Try:</span>
+            <button type="button" data-preset="today">Today</button>
+            <button type="button" data-preset="crowded">Network doubles</button>
+            <button type="button" data-preset="cheap">ZEC halves</button>
+          </div>
+          <div class="limits">
+            <label class="lim"><span class="lim-k">Network hashrate</span><input id="cNet" type="range" min="0" max="100" step="1" value="50"><b class="num" id="cNetVal">41 GSol/s</b></label>
+            <label class="lim"><span class="lim-k">ZEC price</span><input id="cPrice" type="range" min="0" max="100" step="1" value="50"><b class="num" id="cPriceVal">$710</b></label>
+            <label class="lim"><span class="lim-k">Power, a kWh</span><input id="cKwh" type="range" min="40" max="120" step="5" value="75"><b class="num" id="cKwhVal">7.5¢</b></label>
+            <label class="lim"><span class="lim-k">Uptime</span><input id="cUp" type="range" min="80" max="100" step="1" value="97"><b class="num" id="cUpVal">97%</b></label>
+          </div>
+          <ul class="fees">
+            <li><span class="what">Mined, after the pool's 1%</span><span class="val num" id="cMined">…</span></li>
+            <li><span class="what">Power and hosting</span><span class="val num" id="cPower">…</span></li>
+            <li><span class="what">Left after costs</span><span class="val num" id="cLeft">…</span></li>
+            <li><span class="what"><span class="dot live"></span>To holders, 70%</span><span class="val num big-val" id="cHolders">…</span></li>
+            <li><span class="what">Kept for upkeep and the next machine, 30%</span><span class="val num" id="cKept">…</span></li>
+            <li><span class="what">Per 1M tokens held</span><span class="val num" id="cPer">…</span></li>
+          </ul>
+          <p class="fees-note" id="cNote">Machine at BITMAIN's typical 840 KSol/s and 2,780 W. Network, block reward and price read live.</p>
+        </div>
+        <div class="card check-card rv" style="--d:.07s">
+          <span class="kicker">The budget for machine one</span>
+          <h3>Every line, before it is spent.</h3>
+          <ul class="fees budget" id="budgetList"></ul>
+          <div class="fund">
+            <div class="fund-top"><span>Funded by creator fees</span><b class="num" id="fundPct">0%</b></div>
+            <div class="fund-bar" role="progressbar" aria-label="Budget funded" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fundBar"><i id="fundFill"></i></div>
+            <div class="fund-foot"><span id="fundHave">$0 raised</span><span id="fundLeft">…</span></div>
+          </div>
+          <div class="limits">
+            <label class="lim"><span class="lim-k">Trading a day</span><input id="fVol" type="range" min="0" max="9" step="1" value="4"><b class="num" id="fVolVal">$250K</b></label>
+          </div>
+          <div class="plan-pick"><div class="samples" role="group" aria-label="Creator fee" id="fFee"><span>Creator fee:</span></div></div>
+          <ul class="fees">
+            <li><span class="what">Creator fees a day</span><span class="val num" id="fDay">…</span></li>
+            <li><span class="what">Machine one funded in</span><span class="val num big-val" id="fDays">…</span></li>
+          </ul>
+          <p class="fees-note">Lines marked estimate become quotes, then invoices, as they firm up, and every invoice goes in the books. pump.fun sets a coin's creator fee by its market cap.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="books" aria-labelledby="books-title">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <span class="eyebrow">The books</span>
+          <h2 id="books-title">Every coin in and out,<br><em>each with its receipt.</em></h2>
+        </div>
+        <p>An entry goes in the books only with evidence anyone can check: a Solana transaction, a Zcash transaction, or the fingerprint of an invoice. The ZEC the books say is held can be compared with the mining address on chain.</p>
+      </div>
+      <div class="card ledger rv">
+        <div class="ledger-top">
+          <span class="tag"><span class="dot" id="booksDot"></span><span id="booksTag">The books</span></span>
+          <small class="muted" id="booksAt"></small>
+        </div>
+        <ul class="fees pair-grid" id="booksTotals"></ul>
+        <div class="round-table">
+          <table class="table books-table">
+            <caption class="sr">Every entry in the books</caption>
+            <thead><tr><th>Date</th><th>What</th><th>Amount</th><th>Evidence</th></tr></thead>
+            <tbody id="booksRows"><tr class="table-empty"><td colspan="4">No entries yet. The first is the first creator-fee claim.</td></tr></tbody>
+          </table>
+        </div>
+        <div class="ledger-foot">
+          <div class="mini"><b>What goes in</b><p>Creator fees as they are claimed, on Solana. ZEC as the pool pays it, on Zcash.</p></div>
+          <div class="mini"><b>What goes out</b><p>The budget's lines against invoices, the month's power and hosting, then holder rounds.</p></div>
+          <div class="mini"><b>What anyone can check</b><p>Every Solana and Zcash entry links to its transaction. Invoices are cited by their SHA-256, so a published PDF can be matched.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="payouts" aria-labelledby="payouts-title">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <span class="eyebrow">Payouts</span>
+          <h2 id="payouts-title">Hold the coin,<br><em>receive the mining in ZEC.</em></h2>
+        </div>
+        <p>Once a month, the holders' share of what the machine mined is paid to holders' shielded Zcash addresses, in proportion to what they held through the month.</p>
+      </div>
+      <div class="split">
+        <div class="card panel rv">
+          <span class="kicker">A holder round</span>
+          <h3>Five rules, the same every month.</h3>
+          <ul class="flow">
+            <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5h11M4 13.5V8M8 13.5V4M12 13.5V6.5"/></svg></span><div><b>Costs come first</b><span>The month's power and hosting are paid from the ZEC mined. A shortfall carries into the next month before anyone is paid.</span></div></li>
+            <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="8" r="5.5"/><path d="M8 2.5V8l4 2.5"/></svg></span><div><b>70% to holders, 30% kept</b><span>Of what is left, 70% is the holders' share. 30% stays for repairs, spares and the next machine. Published now, the same every round.</span></div></li>
+            <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12.5l3.5-4 3 2.5 4.5-6"/></svg></span><div><b>Held, not bought late</b><span>Every holder is read every half hour. Your weight is your average balance over the month, so buying the day before pays almost nothing.</span></div></li>
+            <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2"/></svg></span><div><b>Shielded ZEC only</b><span>You register a shielded Zcash address by signing a plain message with your Solana wallet. Payouts go to that address and nowhere else.</span></div></li>
+            <li><span class="ic"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg></span><div><b>Small shares wait</b><span>An average under 100,000 tokens does not qualify. A share under 0.0002 ZEC is owed and added to your next payout, so fees do not eat it.</span></div></li>
+          </ul>
+        </div>
+        <div class="card panel rv" id="register" style="--d:.07s">
+          <span class="kicker">Your payout address</span>
+          <h3>Check a Zcash address.</h3>
+          <p>Paste the unified address from your Zcash wallet (it starts u1). It is checked here, in your browser, against the Zcash address rules.</p>
+          <form class="composer" id="zForm" autocomplete="off">
+            <input id="zInput" type="text" spellcheck="false" placeholder="u1… your shielded Zcash address" aria-label="Your Zcash address">
+            <button class="btn btn-ink" type="submit">Check</button>
+          </form>
+          <div class="samples" id="zSamples"><span>Try:</span><button type="button" data-z="ua">A unified address</button><button type="button" data-z="t">A transparent one</button></div>
+          <div class="verdict" id="zVerdict" hidden></div>
+          <span class="kicker sign-k">What your wallet will sign</span>
+          <code class="memo" id="zMsg">ZFORGE: pay my share of the mining to this shielded Zcash address.
+Wallet: your Solana wallet
+Zcash: u1…
+Time: when you sign</code>
+          <p class="fees-note">Registration opens with the first holder round, when there is mining to pay. Signing a message moves nothing and costs nothing.</p>
+        </div>
+      </div>
+      <div class="card ledger rounds rv" id="rounds">
+        <div class="ledger-top"><span class="tag"><span class="dot" id="roundsDot"></span><span id="roundsTag">Holder rounds</span></span><small class="muted" id="roundsAt"></small></div>
+        <div class="round-table">
+          <table class="table">
+            <caption class="sr">Every holder round</caption>
+            <thead><tr><th>Round</th><th>Mined</th><th>Costs</th><th>To holders</th><th>Kept</th><th>Wallets paid</th></tr></thead>
+            <tbody id="roundRows"><tr class="table-empty"><td colspan="6">No round yet. The first comes a month after the machine starts hashing.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="before" aria-labelledby="before-title">
+    <div class="wrap">
+      <div class="sec-head rv">
+        <div>
+          <span class="eyebrow">Before you buy</span>
+          <h2 id="before-title">Plain facts,<br><em>said up front.</em></h2>
+        </div>
+        <p>A machine that mines is a small business with real costs. Here is what that means for a holder.</p>
+      </div>
+      <div class="truths">
+        <div class="card truth rv"><span class="kicker">01</span><h3>Paid in ZEC, not dollars</h3><p>What a machine mines moves with the network's total hashrate and ZEC's price. More miners on Zcash means less for each one.</p></div>
+        <div class="card truth rv" style="--d:.07s"><span class="kicker">02</span><h3>Payouts can be zero</h3><p>Power and hosting are paid first. A month whose mining does not cover them pays holders nothing, and the shortfall comes off the next month.</p></div>
+        <div class="card truth rv" style="--d:.14s"><span class="kicker">03</span><h3>Machines wear out</h3><p>Fans and hash boards fail. Repairs and spares come out of the 30% kept, and a machine that is down mines nothing until it is fixed.</p></div>
+        <div class="card truth rv"><span class="kicker">04</span><h3>Halvings come</h3><p>Zcash's block reward halves on a fixed schedule, about every four years. Each halving cuts what every machine mines in half overnight.</p></div>
+        <div class="card truth rv" style="--d:.07s"><span class="kicker">05</span><h3>Fees build, they do not pay</h3><p>Creator fees buy hardware and its first months of power. They are never paid out to holders. Only mining is.</p></div>
+        <div class="card truth rv" style="--d:.14s"><span class="kicker">06</span><h3>Where it stands</h3><p id="statusText">No machine has been bought yet. The room's engine reads the machine, pool, meter and camera, and is tested against a bench stand-in. Network and price on this page are live.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="close" id="start" aria-labelledby="close-title">
+    <div class="wrap">
+      <div class="close-card rv">
+        <div>
+          <h2 id="close-title">Creator fees build the machines.<br>The machines mine Zcash.</h2>
+          <p>Hardware, hashrate and ZEC distributions, tracked publicly.</p>
+          <div class="btns">
+            <a class="btn btn-ink" href="#room">Enter the mining room</a>
+            <a class="btn btn-line" href="#numbers">Read the budget</a>
+          </div>
+        </div>
+        <canvas id="closeFan" width="360" height="360" aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <a class="brand" href="#top" aria-label="ZFORGE home"><span class="roundel"><img src="img/logo.png" alt="" width="256" height="256"></span><span class="word">ZFORGE</span></a>
+      <p style="margin:0;max-width:300px;line-height:1.6">Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.</p>
+      <button class="ca ca-foot" type="button" data-ca="full" hidden></button>
+    </div>
+    <div><h4>The operation</h4><ul><li><a href="#room">Mining room</a></li><li><a href="#numbers">Budget</a></li><li><a href="#books">Books</a></li><li><a href="#payouts">Payouts</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="#how">How it works</a></li><li><a href="#before">Before you buy</a></li><li><a href="https://support.bitmain.com/hc/en-us/articles/19259431024281-Z15-Pro-Specifications" target="_blank" rel="noopener">Z15 Pro specification</a></li></ul></div>
+    <div><h4 data-x-head hidden>Follow</h4><ul data-x-head hidden><li><a data-x href="#" target="_blank" rel="noopener">X</a></li></ul><h4>Read live from</h4><ul><li><a href="https://zec.2miners.com" target="_blank" rel="noopener">2Miners ZEC pool</a></li><li><a href="https://blockchair.com/zcash" target="_blank" rel="noopener">Zcash on Blockchair</a></li><li><a href="https://z.cash" target="_blank" rel="noopener">Zcash</a></li></ul></div>
+    <div class="fine"><span>ZFORGE is independent and not affiliated with BITMAIN, 2Miners, the Zcash Foundation, Electric Coin Company or pump.fun.</span><span>Mining output is not guaranteed and payouts can be zero. Nothing here is financial advice.</span></div>
+  </div>
+</footer>
+
+<script type="module" src="js/home.js"></script>
+</body>
+</html>
