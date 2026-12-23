@@ -1,0 +1,83 @@
+// The mining room's engine and the site's server, in one process. It reads the machine, the meter and the camera on
+// the hosting site's network, the pool, the network and prices online, and the coin's creator fees on Solana, and
+// serves all of it as /api/room next to the page. Run it on a small computer racked beside the machine.
+//   node engine/server.mjs [port=11411]
+// Public settings: room.config.json and books.json. Secrets only from the environment:
+//   MINER_HOST MINER_USER MINER_PASS MINER_DOOR MINER_PORT   the machine
+//   POWER_KIND POWER_HOST POWER_ID                           the meter
+//   CAMERA_URL                                               a JPEG snapshot URL (credentials allowed in it)
+//   SOLANA_RPC_URL                                           a paid RPC, optional
+import { createServer } from 'node:http';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
+import { extname, join, normalize, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import os from 'node:os';
+import { buildRoom } from '../src/room.js';
+import { readMiner } from './miner.mjs';
+import * as src from './sources.mjs';
+
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
+const WEB = join(ROOT, 'web'), LIB = join(ROOT, 'src'), STATE = join(ROOT, '.room');
+const PORT = Number(process.argv[2] || process.env.PORT || 11411);
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
+try { os.setPriority(19); } catch { /* best effort: stay out of the way of the desktop */ }
+
+const readJson = (f, d) => { try { return JSON.parse(readFileSync(join(ROOT, f), 'utf8')); } catch { return d; } };
+const env = process.env;
+const last = { network: null, prices: null, pool: null, machine: null, power: null, fees: null, camera: null, errors: {} };
+let history = [];
+try { history = JSON.parse(readFileSync(join(STATE, 'history.json'), 'utf8')); } catch { /* first run */ }
+
+async function poll(name, fn) {
+  try { last[name] = await fn(); delete last.errors[name]; } catch (e) { last.errors[name] = { message: e.message, at: Date.now() }; }
+}
+const every = (ms, fn) => { fn(); return setInterval(fn, ms); };
+
+const cfg = () => readJson('room.config.json', {});
+every(60_000, () => poll('network', src.network));
+every(60_000, () => poll('prices', src.prices));
+every(60_000, () => { const a = cfg().mining?.address; if (a) poll('pool', () => src.pool(a)); });
+every(5 * 60_000, () => { const c = cfg().coin?.creator; if (c) poll('fees', () => src.creatorFees(c)); });
+if (env.MINER_HOST) every(10_000, () => poll('machine', () => readMiner({ host: env.MINER_HOST, port: Number(env.MINER_PORT) || undefined, user: env.MINER_USER || 'root', pass: env.MINER_PASS || 'root', door: env.MINER_DOOR || 'web' })));
+if (env.POWER_KIND) every(10_000, () => poll('power', () => src.power({ kind: env.POWER_KIND, host: env.POWER_HOST, id: Number(env.POWER_ID) || 0 })));
+if (env.CAMERA_URL) every(10_000, () => poll('camera', () => src.cameraStill(env.CAMERA_URL)));
+
+// one history point a minute, a day of them kept
+every(60_000, async () => {
+  const m = last.machine;
+  if (!m || Date.now() - m.readAt > 120_000) return;
+  history.push({ t: Date.now(), hr: Math.round(m.hashrate.now || 0), temp: m.tempMax, w: last.power?.watts ?? null });
+  history = history.filter((p) => p.t > Date.now() - 86_400_000);
+  await mkdir(STATE, { recursive: true });
+  await writeFile(join(STATE, 'history.json'), JSON.stringify(history));
+});
+
+function room() {
+  const c = cfg();
+  const camera = env.CAMERA_URL ? { kind: 'still', src: '/cam.jpg', at: last.camera?.at || null } : c.camera?.kind === 'youtube' ? { kind: 'youtube', id: c.camera.id } : { kind: 'none' };
+  const r = buildRoom({ cfg: c, entries: readJson('books.json', []), network: last.network, prices: last.prices, pool: last.pool, machine: last.machine, power: last.power, fees: last.fees, history: thin(history), camera, rounds: readJson('rounds.json', []) });
+  r.errors = Object.fromEntries(Object.entries(last.errors).map(([k, v]) => [k, v.message]));
+  return r;
+}
+// five-minute points for the page
+const thin = (h) => h.filter((p, i) => i === h.length - 1 || Math.floor(p.t / 300_000) !== Math.floor((h[i + 1]?.t || 0) / 300_000));
+
+createServer(async (req, res) => {
+  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (path === '/api/room') {
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(room()));
+    return;
+  }
+  if (path === '/cam.jpg') {
+    if (!last.camera) { res.writeHead(404).end(); return; }
+    res.writeHead(200, { 'content-type': last.camera.type, 'cache-control': 'no-store' }).end(last.camera.bytes);
+    return;
+  }
+  // static: web/, and the shared modules under /lib/ from src/. Plain names only.
+  if (/(^|\/)\.|~|\\/.test(path)) { res.writeHead(404).end(); return; }
+  const [base, rel] = path.startsWith('/lib/') ? [LIB, path.slice(5)] : [WEB, path.endsWith('/') ? path + 'index.html' : path];
+  const file = normalize(join(base, rel));
+  if (!file.startsWith(base + sep) || !TYPES[extname(file)] || !existsSync(file)) { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'content-type': TYPES[extname(file)], 'cache-control': 'no-store' }).end(await readFile(file));
+}).listen(PORT, '127.0.0.1', () => console.log(`ZFORGE room on http://127.0.0.1:${PORT}/`));
