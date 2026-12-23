@@ -54,6 +54,23 @@ export async function coinStatus(mint, { call = rpc } = {}) {
   return out;
 }
 
+/** Many coins' curves in one call (up to 100): { [mint]: { progress, complete, creator } }, a mint with no curve left out. */
+export async function curvesOf(mints, { call = rpc } = {}) {
+  const list = [...new Set(mints)].filter(isAddress).slice(0, 100);
+  if (!list.length) return {};
+  const curves = await Promise.all(list.map(async (m) => (await findPda([utf8('bonding-curve'), key(m)], PUMP)).address));
+  const { value } = await call('getMultipleAccounts', [curves, { encoding: 'base64', dataSlice: { offset: 0, length: 81 } }]);
+  const out = {};
+  value.forEach((acc, i) => {
+    if (!acc) return;
+    try {
+      const cv = readCurve(fromB64(acc.data[0]));
+      out[list[i]] = { complete: cv.complete, creator: cv.creator, progress: cv.complete ? 1 : Math.max(0, Math.min(1, Number(CURVE_TOKENS - cv.realToken) / Number(CURVE_TOKENS))) };
+    } catch { /* not a curve */ }
+  });
+  return out;
+}
+
 /** Creator fees waiting for the creator: pump.fun's curve vault and PumpSwap's vault, in lamports. */
 export async function creatorFees(creator, { call = rpc } = {}) {
   if (!isAddress(creator)) throw new Error('no creator wallet');
