@@ -1,0 +1,28 @@
+{
+ "apiVersion": 200,
+ "candidatesTotal": 0,
+ "hashrate": 1535159537.11,
+ "immatureTotal": 9,
+ "luck": 49.93,
+ "maturedTotal": 103308,
+ "minPayout": 0.1,
+ "minersTotal": 1055,
+ "nodes": [
+  {
+   "avgBlockTime": "22.78",
+   "difficulty": "120403709.8379",
+   "height": "3706792",
+   "lastBeat": "1798023007",
+   "name": "zcash_pplns",
+   "networkhashps": "41645030792"
+  }
+ ],
+ "now": 1798023009241,
+ "stats": {
+  "eu_sessions": 6426,
+  "lastBlockFound": 1798022653,
+  "nShares": 50000,
+  "roundShares": 60114176
+ },
+ "workersTotal": 3184
+}

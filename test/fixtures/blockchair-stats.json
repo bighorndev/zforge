@@ -1,0 +1,41 @@
+{
+ "data": {
+  "blocks": 3706792,
+  "transactions": 19316931,
+  "outputs": 191814993,
+  "circulation": -338840714839925,
+  "blocks_24h": 3424,
+  "transactions_24h": 11522,
+  "difficulty": 120194532.05695389,
+  "volume_24h": 170489734733517,
+  "mempool_transactions": 2,
+  "mempool_size": 18398,
+  "mempool_tps": 0.03333333333333333,
+  "mempool_total_fee_usd": 0.1414,
+  "best_block_height": 3706791,
+  "best_block_hash": "00000000006f0bff709fbb5bed0869cd4d7b95546effe724828e3d687a396d82",
+  "best_block_time": "2026-12-23 10:49:08",
+  "blockchain_size": 280894037381,
+  "average_transaction_fee_24h": 19058,
+  "inflation_24h": 142666671232,
+  "median_transaction_fee_24h": 4020,
+  "cdd_24h": 32375403.17898821,
+  "mempool_outputs": 2,
+  "largest_transaction_24h": {
+   "hash": "905a41a98f295f74df03b8ece79b22cf2ac6fda94c965524a472fa40aaf141f1",
+   "value_usd": 63255536
+  },
+  "nodes": 978,
+  "hashrate_24h": "40973499558",
+  "inflation_usd_24h": 258483.4749381376,
+  "average_transaction_fee_usd_24h": 0.034530155233917725,
+  "median_transaction_fee_usd_24h": 0.007283436000000001,
+  "market_price_usd": 710.13,
+  "market_price_btc": 0.015038436288939,
+  "market_price_usd_change_24h_percentage": 15.45888,
+  "market_cap_usd": 12143772394,
+  "market_dominance_percentage": 0.67,
+  "suggested_transaction_fee_per_byte_sat": 1,
+  "hodling_addresses": 863445
+ }
+}

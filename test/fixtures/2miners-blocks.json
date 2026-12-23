@@ -1,0 +1,72 @@
+{
+ "immature": [
+  {
+   "height": 3706780,
+   "timestamp": 1798022653,
+   "difficulty": 119371029.11243503,
+   "shares": 165892096,
+   "finder": "tex1hha6kfe760c2xehfdzpv7m60wmw8yra9xs2w2u",
+   "currentLuck": "94.42",
+   "orphan": false,
+   "hash": "000000000019bbf2e672479cb4b9937e4741dc2e9c1adcf6e767857afb750371",
+   "reward": 41666668
+  },
+  {
+   "height": 3706743,
+   "timestamp": 1798021770,
+   "difficulty": 115073365.98082131,
+   "shares": 83404544,
+   "finder": "t1Sm37fcR5s8pA57WuFXX4qfqgcEAB6fUNS",
+   "currentLuck": "87.84",
+   "orphan": false,
+   "hash": "00000000007d3599eaa2c3e3a152f0a35ba910f8baf52d35a9a5fdf53eaf2c92",
+   "reward": 41666668
+  },
+  {
+   "height": 3706722,
+   "timestamp": 1798021327,
+   "difficulty": 115873760.35367733,
+   "shares": 2206976,
+   "finder": "bc1qc34tw30xnh25y6lk48sukz4xhp7z56gnw4yxhx",
+   "currentLuck": "15.52",
+   "orphan": false,
+   "hash": "000000000108ceb86a1623c35bb6f6a701b3df4a2cf12c095c8fb6995ec432fc",
+   "reward": 41666668
+  }
+ ],
+ "matured": [
+  {
+   "height": 3706488,
+   "timestamp": 1798015637,
+   "difficulty": 116708590.14711814,
+   "shares": 109115392,
+   "finder": "tex1nualp6dmntyj6rxkmywxm6l0chmllc3c924rgf",
+   "currentLuck": "11.82",
+   "orphan": false,
+   "hash": "0000000000f33d49c662787d35715275901ab25b31834afdfe99e807828db577",
+   "reward": 41666668
+  },
+  {
+   "height": 3706468,
+   "timestamp": 1798015058,
+   "difficulty": 116017423.82589656,
+   "shares": 505109504,
+   "finder": "t1UteqebrSLaastktmN9aDBPnDpgRzvKL5R",
+   "currentLuck": "11.55",
+   "orphan": false,
+   "hash": "00000000003ea2a7c538c50a2b209dd50cbbeaad0ffdc9ce1088a5b18c2b9d1f",
+   "reward": 41666668
+  },
+  {
+   "height": 3706373,
+   "timestamp": 1798012337,
+   "difficulty": 125391566.8392707,
+   "shares": 82279424,
+   "finder": "tex1nualp6dmntyj6rxkmywxm6l0chmllc3c924rgf",
+   "currentLuck": "97.91",
+   "orphan": false,
+   "hash": "0000000000e70b852070895c59dbb37146f08e34156a3bf242a43bffa5e7f15f",
+   "reward": 41666668
+  }
+ ]
+}
