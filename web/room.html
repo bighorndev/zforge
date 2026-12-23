@@ -21,6 +21,7 @@
   <nav class="nav" aria-label="Sections">
     <a href="/how-it-works">How it works</a>
     <a href="/room" class="is-on" aria-current="page">Mining room</a>
+    <a href="/launch">Launch</a>
     <a href="/numbers">Numbers</a>
     <a href="/books">Books</a>
     <a href="/payouts">Payouts</a>
@@ -41,7 +42,7 @@
         <span class="eyebrow">The mining room</span>
         <h1>Machine one,<br><em>read live.</em></h1>
       </div>
-      <p>Watch the machine, check the coin on Solana, see what your wallet holds and would earn, and register the shielded address your ZEC goes to. Every number is read from its source, never typed in.</p>
+      <p>Watch the machine, check the coin on Solana, see what your wallet holds and would earn, and register the shielded address your ZEC goes to, or launch a coin whose fees mine too. Every number is read from its source, never typed in.</p>
     </div>
 
     <div class="card room" id="roomCard">
@@ -135,6 +136,50 @@
       </section>
     </div>
 
+    <section class="card panel launch" id="launch" aria-labelledby="launch-h">
+      <div class="p-head"><span class="kicker">Launch a coin</span><span class="v-badge" id="launchBadge" hidden></span></div>
+      <div class="launch-grid">
+        <div class="launch-form">
+          <h3 id="launch-h">Launch a coin <em>whose fees mine too.</em></h3>
+          <p class="launch-lede">An ordinary pump.fun coin with the forge as its creator. Its creator fees land in the same vault as $ZFORGE's and pay for the same machines. You sign in your own wallet and pay the launch and any dev buy. Nothing else.</p>
+          <form id="lForm" autocomplete="off" novalidate>
+            <div class="l-top">
+              <label class="logo-drop" id="lDrop">
+                <input class="vh" type="file" id="lFile" accept="image/png,image/jpeg,image/gif,image/webp">
+                <img id="lPreview" alt="" hidden>
+                <span class="logo-empty" id="lEmpty"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4m0 0-4.5 4.5M12 4l4.5 4.5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg><b>Logo</b><small>PNG, JPG, GIF or WebP</small></span>
+              </label>
+              <div class="l-names">
+                <label class="field"><span>Name</span><input id="lName" type="text" maxlength="32" spellcheck="false" placeholder="Forge Dog" required></label>
+                <label class="field"><span>Ticker</span><input id="lSymbol" type="text" maxlength="13" spellcheck="false" placeholder="FDOG" required></label>
+              </div>
+            </div>
+            <label class="field"><span>Description <i>optional</i></span><textarea id="lDesc" rows="3" maxlength="500" placeholder="What the coin is about"></textarea></label>
+            <details class="l-links">
+              <summary>Links <i>optional</i></summary>
+              <div class="l-links-grid">
+                <label class="field"><span>X</span><input id="lX" type="url" spellcheck="false" placeholder="https://x.com/…"></label>
+                <label class="field"><span>Telegram</span><input id="lTg" type="url" spellcheck="false" placeholder="https://t.me/…"></label>
+                <label class="field"><span>Website</span><input id="lWeb" type="url" spellcheck="false" placeholder="https://…"></label>
+              </div>
+            </details>
+            <div class="l-dev">
+              <label class="field"><span>Dev buy <i>optional, in SOL</i></span><input id="lDev" type="text" inputmode="decimal" spellcheck="false" placeholder="0"></label>
+              <div class="l-quote" id="lQuote">No dev buy. You can buy after launch like anyone else.</div>
+            </div>
+            <dl class="kv l-kv" id="lKv"></dl>
+            <div class="run-row"><button class="btn btn-zec" id="lBtn" type="submit" disabled>Launch on pump.fun</button><span class="reg-state" id="lState">Connect your wallet to launch.</span></div>
+          </form>
+          <div class="verdict" id="lResult" hidden></div>
+        </div>
+        <aside class="launched" aria-labelledby="launched-h">
+          <div class="launched-top"><span class="kicker" id="launched-h">Launched here</span><small class="muted" id="lCount"></small></div>
+          <ul class="l-list" id="lList"><li class="l-empty">No coins launched here yet. The first one shows up here once Solana confirms it.</li></ul>
+          <p class="fees-note">Only coins whose pump.fun creator is the forge are listed, checked on Solana before they show up. Their creator fees are counted in the coin panel above.</p>
+        </aside>
+      </div>
+    </section>
+
     <section class="card ledger books-card" aria-label="The books">
       <div class="ledger-top">
         <span class="tag"><span class="dot" id="booksDot"></span><span id="booksTag">The books</span></span>
@@ -170,7 +215,7 @@
       <p style="margin:0;max-width:300px;line-height:1.6">Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.</p>
       <button class="ca ca-foot" type="button" data-ca="full" hidden></button>
     </div>
-    <div><h4>The operation</h4><ul><li><a href="/room">Mining room</a></li><li><a href="/numbers">Budget</a></li><li><a href="/books">Books</a></li><li><a href="/payouts">Payouts</a></li></ul></div>
+    <div><h4>The operation</h4><ul><li><a href="/room">Mining room</a></li><li><a href="/launch">Launch a coin</a></li><li><a href="/numbers">Budget</a></li><li><a href="/books">Books</a></li><li><a href="/payouts">Payouts</a></li></ul></div>
     <div><h4>Learn</h4><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/before-you-buy">Before you buy</a></li><li><a href="https://support.bitmain.com/hc/en-us/articles/19259431024281-Z15-Pro-Specifications" target="_blank" rel="noopener">Z15 Pro specification</a></li><li><a href="https://github.com/bighorndev/zforge" target="_blank" rel="noopener">Open source on GitHub</a></li></ul></div>
     <div><h4 data-x-head hidden>Follow</h4><ul data-x-head hidden><li><a data-x href="#" target="_blank" rel="noopener">X</a></li></ul><h4>Read live from</h4><ul><li><a href="https://zec.2miners.com" target="_blank" rel="noopener">2Miners ZEC pool</a></li><li><a href="https://blockchair.com/zcash" target="_blank" rel="noopener">Zcash on Blockchair</a></li><li><a href="https://solana.com" target="_blank" rel="noopener">Solana</a></li></ul></div>
     <div class="fine"><span>ZFORGE is independent and not affiliated with BITMAIN, 2Miners, the Zcash Foundation, Electric Coin Company or pump.fun.</span><span>Mining output is not guaranteed and payouts can be zero. Nothing here is financial advice.</span></div>
