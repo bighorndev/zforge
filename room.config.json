@@ -1,0 +1,9 @@
+{
+  "stage": "funding",
+  "coin": { "ca": "D7ptQppaNSMreo4fPHZJoDYkm2csnh4f9KrEGoKspump", "symbol": "ZFORGE", "creator": "" },
+  "mining": { "address": "", "worker": "z15pro-1" },
+  "hosting": { "usdPerKwh": 0.075, "basis": "estimate", "site": "" },
+  "budget": { "machineUsd": 11200 },
+  "camera": { "kind": "none" },
+  "holdersBps": 7000
+}

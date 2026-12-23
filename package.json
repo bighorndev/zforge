@@ -1,0 +1,16 @@
+{
+  "name": "zforge",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "room": "node engine/server.mjs",
+    "bench": "node tools/bench-z15.mjs",
+    "rehearse": "node scripts/rehearse.mjs",
+    "icons": "node scripts/icons.mjs"
+  },
+  "engines": { "node": ">=22" },
+  "license": "MIT"
+}

@@ -1,0 +1,85 @@
+# ZFORGE
+
+**[zforge.vercel.app](https://zforge.vercel.app)** · CA `D7ptQppaNSMreo4fPHZJoDYkm2csnh4f9KrEGoKspump`
+
+Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.
+
+ZFORGE is a Solana coin whose creator fees pay for a real Zcash mining machine, an Antminer Z15 Pro, and its power.
+The machine mines ZEC around the clock. After power and hosting are paid, a disclosed share of what it mined goes to
+holders, in shielded ZEC. The site is the machine's mining room: camera, hashrate, pool account, power draw, ZEC
+received and every payout, each read from its source.
+
+**Status: stage 1 of 5, fees fill the budget.** No machine has been bought yet. The room's engine is built and tested
+against a stand-in miner on the bench, and the site's "Rehearsal" switch shows the room running on it. Nothing in
+rehearsal is real: it is always labelled as such.
+
+## The loop
+
+1. **Fees fill the budget.** Creator fees go toward a published budget: the machine, freight, three months of hosted
+   power, a camera and a metered power strip, and 5% spare. About $13,184 today, every line an estimate until a quote
+   or invoice replaces it.
+2. **Machine ordered.** The invoice goes in the books, cited by its SHA-256.
+3. **Racked and hashing.** The machine points at a public pool (2Miners, PPLNS, 1% fee). Its own readings go live.
+4. **First pool payout.** The pool pays the mining address on Zcash.
+5. **First holder round.** Once a month: power and hosting first, then 70% to holders and 30% kept for repairs,
+   spares and the next machine. A month that does not cover its costs pays nothing, and the shortfall carries over.
+
+Holders are weighted by their average balance over the month (read every half hour, at least 100,000 tokens), so
+buying the day before pays almost nothing. Payouts go only to shielded Zcash addresses, registered by signing a plain
+message with the holder's Solana wallet. Shares too small to send are owed, not dropped.
+
+## Run it
+
+You need Node 22 or newer. There are no dependencies (only `scripts/icons.mjs` needs sharp: `npm i --no-save sharp`).
+
+```
+npm test             26 checks: the money maths, the books, payout rounds, the miner readers, Zcash addresses
+npm run room         the engine and site on http://127.0.0.1:11411
+npm run bench        a stand-in Z15 Pro: web pages on :11412 (login root/root), cgminer API on :11413
+npm run rehearse     rebuilds web/data/rehearsal.json from the bench and today's network
+```
+
+To read a real machine, set these before `npm run room`:
+
+```
+MINER_HOST MINER_USER MINER_PASS MINER_DOOR (web or api) MINER_PORT   the Antminer
+POWER_KIND (shelly-switch or shelly-em1) POWER_HOST POWER_ID         the power meter
+CAMERA_URL                                                         a JPEG snapshot URL
+```
+
+The coin, the mining address, the hosting price and the split live in `room.config.json`. The books are
+`books.json` and `rounds.json`: an entry is accepted only with evidence anyone can check (a Solana signature, a Zcash
+transaction id, or an invoice's SHA-256).
+
+## What is where
+
+| Path | What it does |
+| --- | --- |
+| `src/forge.js` | The machine's spec, the network, what one machine mines a day and a month, the budget, and `settle()`: costs first, then the split |
+| `src/books.js` | The books: entry kinds, the evidence each needs, totals |
+| `src/payout.js` | Holder rounds: time-weighted shares, dust carried over, ZIP-317 fees, batches of 40, ZIP-321 payment requests |
+| `src/antminer.js` | Reads an Antminer's web pages or its cgminer API into one shape, with alerts for a dead board, a slow fan or heat |
+| `src/pool.js` | Reads the 2Miners account of the mining address |
+| `src/room.js` | Builds the mining room from everything above. Stages move only on evidence |
+| `src/zaddr.js` | Zcash address rules, checked in the browser: only shielded addresses are accepted for payouts |
+| `engine/` | The local server: polls the machine, meter, camera, pool and network, keeps a day of history, serves the site |
+| `tools/bench-z15.mjs` | The stand-in miner the engine and tests are run against |
+| `web/` | The site. `scripts/publish.mjs` copies it with `src/` to a static host; the browser then reads the network, prices and pool itself |
+
+## Sources
+
+- Machine spec: [BITMAIN, Z15 Pro specifications](https://support.bitmain.com/hc/en-us/articles/19259431024281-Z15-Pro-Specifications)
+  (840 KSol/s, 2,780 W).
+- Network: [Blockchair](https://api.blockchair.com/zcash/stats) and [2Miners](https://zec.2miners.com/api/stats).
+- Prices: NEAR Intents 1Click.
+
+## Before you buy
+
+Mining is paid in ZEC and moves with the network's total hashrate and ZEC's price. Payouts can be zero. Machines wear
+out, and Zcash's block reward halves about every four years. Creator fees build hardware; they are never paid out.
+ZFORGE is independent and not affiliated with BITMAIN, 2Miners, the Zcash Foundation, Electric Coin Company or
+pump.fun. Nothing here is financial advice.
+
+## License
+
+MIT
