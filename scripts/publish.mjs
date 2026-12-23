@@ -1,4 +1,4 @@
-// Puts the ZFORGE site on Vercel as a static copy of web/ plus src/ (served at /lib, which the page imports).
+// Puts the ZFORGE site on Vercel (project zforge, www.zforge.cash) as a static copy of web/ plus src/ (served at /lib, which the page imports).
 // No server of ours runs there: the page reads the Zcash network (Blockchair, 2Miners), prices (NEAR Intents 1Click)
 // and, once there is a mining address, the pool account, straight from the browser. Rehearsal ships as data/rehearsal.json.
 //   node scripts/publish.mjs --stage                                          only build the copy
@@ -11,7 +11,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url)), NAME = process.env.VC_PROJECT || 'zforge', dir = join(tmpdir(), 'zforge-deploy', NAME);
-const SITE = (process.env.SITE_URL || 'https://zforge.vercel.app').replace(/\/$/, '');
+const SITE = (process.env.SITE_URL || 'https://www.zforge.cash').replace(/\/$/, '');
 const LOGIN = process.env.VC_LOGIN, SCOPE = process.env.VC_SCOPE, STAGE = process.argv.includes('--stage');
 const die = (m) => { console.error(m); process.exit(1); };
 if (!STAGE && (!LOGIN || !SCOPE)) die('Set VC_LOGIN and VC_SCOPE first: this script does not guess which Vercel account to use.');
