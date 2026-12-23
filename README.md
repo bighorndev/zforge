@@ -1,6 +1,6 @@
 # ZFORGE
 
-**[zforge.vercel.app](https://zforge.vercel.app)** · CA `D7ptQppaNSMreo4fPHZJoDYkm2csnh4f9KrEGoKspump`
+**[www.zforge.cash](https://www.zforge.cash)** · CA `D7ptQppaNSMreo4fPHZJoDYkm2csnh4f9KrEGoKspump`
 
 Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.
 
