@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mining room · ZFORGE</title>
+<meta name="description" content="Machine one, read live: the camera, hashrate, pool, power, the coin on Solana, your share and where your ZEC goes.">
+<meta name="theme-color" content="#101215">
+<meta property="og:title" content="Mining room · ZFORGE">
+<meta property="og:description" content="Machine one, read live: the camera, hashrate, pool, power, the coin on Solana, your share and where your ZEC goes.">
+<meta property="og:image" content="/img/og-logo.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preload" href="/fonts/rethink-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+</head>
+<body class="app">
+<header class="bar" id="bar">
+  <a class="brand" href="/" aria-label="ZFORGE home"><span class="roundel"><img src="/img/logo.png" alt="" width="256" height="256"></span><span class="word">ZFORGE</span></a>
+  <nav class="nav" aria-label="Sections">
+    <a href="/how-it-works">How it works</a>
+    <a href="/room" class="is-on" aria-current="page">Mining room</a>
+    <a href="/numbers">Numbers</a>
+    <a href="/books">Books</a>
+    <a href="/payouts">Payouts</a>
+  </nav>
+  <div class="bar-end">
+    <button class="ca" type="button" data-ca hidden></button>
+    <a class="xbtn" data-x href="#" target="_blank" rel="noopener" aria-label="ZFORGE on X" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.730-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a class="btn btn-outline gh" href="https://github.com/bighorndev/zforge" target="_blank" rel="noopener" aria-label="ZFORGE is open source: the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Open source</span></a>
+    <button class="btn btn-zec wallet-btn" type="button" id="walletBtn" aria-haspopup="menu" aria-expanded="false"><span class="wdot" aria-hidden="true"></span><span id="walletLabel">Connect wallet</span></button>
+    <div class="wmenu" id="wMenu" role="menu" hidden></div>
+  </div>
+</header>
+
+<main class="dash" id="top">
+  <div class="wrap">
+    <div class="dash-head">
+      <div>
+        <span class="eyebrow">The mining room</span>
+        <h1>Machine one,<br><em>read live.</em></h1>
+      </div>
+      <p>Watch the machine, check the coin on Solana, see what your wallet holds and would earn, and register the shielded address your ZEC goes to. Every number is read from its source, never typed in.</p>
+    </div>
+
+    <div class="card room" id="roomCard">
+      <div class="room-top">
+        <span class="tag"><span class="dot" id="roomDot"></span><span id="roomTag">Live</span></span>
+        <div class="samples seg" id="roomMode" role="group" aria-label="What the room shows">
+          <button type="button" data-mode="live" aria-pressed="true" class="is-on">Live</button>
+          <button type="button" data-mode="rehearsal" aria-pressed="false">Rehearsal</button>
+        </div>
+      </div>
+      <ol class="stages" id="stages" aria-label="Where the operation stands"></ol>
+      <div class="room-grid">
+        <figure class="cam" id="cam">
+          <canvas id="camCanvas" aria-hidden="true"></canvas>
+          <img id="camImg" alt="The mining room camera" hidden>
+          <iframe id="camFrame" title="The mining room camera" allow="autoplay; encrypted-media" hidden></iframe>
+          <figcaption class="cam-hud"><span class="rec"><i></i><b id="camLabel">CAM 01</b></span><span class="mono" id="camClock"></span></figcaption>
+          <p class="cam-note" id="camNote">No machine racked yet. This is its slot.</p>
+        </figure>
+        <div class="machine" id="machine">
+          <div class="m-head"><span class="kicker">Machine</span><span class="m-model" id="mModel">Antminer Z15 Pro</span></div>
+          <div class="m-rate"><b class="num" id="mRate">–</b><span>KSol/s</span></div>
+          <p class="m-sub" id="mSub">Rated 840 KSol/s at 2,780 W. Read from the machine itself once it is racked.</p>
+          <div class="spark-box"><canvas id="spark" aria-hidden="true"></canvas><span class="spark-k" id="sparkK">Last 24 hours</span></div>
+          <ul class="boards" id="mBoards"></ul>
+          <dl class="m-dl" id="mDl"></dl>
+        </div>
+      </div>
+      <div class="tiles">
+        <div class="tile" id="tPool"><span class="kicker">Pool</span><div class="t-val num" id="tPoolVal">–</div><div class="t-unit" id="tPoolUnit">KSol/s at 2Miners</div><dl id="tPoolDl"></dl></div>
+        <div class="tile" id="tPower"><span class="kicker">Power</span><div class="t-val num" id="tPowerVal">–</div><div class="t-unit" id="tPowerUnit">watts on the wall</div><dl id="tPowerDl"></dl></div>
+        <div class="tile is-zec" id="tMined"><span class="kicker">ZEC received</span><div class="t-val num" id="tMinedVal">0</div><div class="t-unit">ZEC paid by the pool</div><dl id="tMinedDl"></dl></div>
+        <div class="tile" id="tPaid"><span class="kicker">Paid to holders</span><div class="t-val num" id="tPaidVal">0</div><div class="t-unit">ZEC in holder rounds</div><dl id="tPaidDl"></dl></div>
+      </div>
+      <p class="fees-note" id="roomNote">Network and price are live. Machine, pool and power read from their sources once the machine is racked.</p>
+    </div>
+
+    <div class="dash-grid">
+      <section class="card panel" id="coinPanel" aria-labelledby="coin-h">
+        <div class="p-head"><span class="kicker">The coin on Solana</span><span class="v-badge maybe" id="coinBadge">Reading</span></div>
+        <h3 id="coin-h">Fees fill the budget.</h3>
+        <dl class="kv" id="coinKv"></dl>
+        <div class="fund">
+          <div class="fund-top"><span>pump.fun curve</span><b class="num" id="curvePct">–</b></div>
+          <div class="fund-bar" role="progressbar" aria-label="Bonding curve progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="curveBar"><i id="curveFill"></i></div>
+        </div>
+        <div class="fund">
+          <div class="fund-top"><span>Budget for machine one</span><b class="num" id="fundPct">0%</b></div>
+          <div class="fund-bar" role="progressbar" aria-label="Budget funded" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="fundBar"><i id="fundFill"></i></div>
+          <div class="fund-foot"><span id="fundHave">$0 raised</span><span id="fundLeft">…</span></div>
+        </div>
+        <p class="fees-note" id="coinNote">Read from Solana in your browser: the mint, its pump.fun curve, and the creator fees waiting to be claimed.</p>
+      </section>
+
+      <section class="card panel" id="netPanel" aria-labelledby="net-h">
+        <div class="p-head"><span class="kicker">Zcash network</span><span class="v-badge ok" id="netBadge" hidden>Live</span></div>
+        <h3 id="net-h">What one machine mines today.</h3>
+        <div class="big-num num" id="nRate">–</div>
+        <dl class="kv" id="netKv"></dl>
+        <p class="fees-note" id="netNote">Network from Blockchair and 2Miners, price from NEAR Intents. A single machine's month swings with the pool's luck.</p>
+      </section>
+    </div>
+
+    <div class="dash-grid">
+      <section class="card panel" id="sharePanel" aria-labelledby="share-h">
+        <div class="p-head"><span class="kicker">Your share</span><span class="v-badge" id="shareBadge" hidden></span></div>
+        <h3 id="share-h">What a wallet holds, and what it would earn.</h3>
+        <form class="composer" id="wForm" autocomplete="off">
+          <input id="wInput" type="text" spellcheck="false" placeholder="Any Solana wallet address" aria-label="A Solana wallet address">
+          <button class="btn btn-ink" type="submit">Look up</button>
+        </form>
+        <div class="samples"><span>Or:</span><button type="button" id="wConnect">Connect your wallet</button></div>
+        <ul class="fees" id="shareList"></ul>
+        <p class="fees-note" id="shareNote">The month is an estimate: your share of the supply times the holders' 70% of one machine's month at today's network, once it runs.</p>
+      </section>
+
+      <section class="card panel" id="register" aria-labelledby="reg-h">
+        <div class="p-head"><span class="kicker">Your payout address</span><span class="v-badge" id="regBadge" hidden></span></div>
+        <h3 id="reg-h">Where your ZEC goes.</h3>
+        <p>Paste the unified address from your Zcash wallet (it starts u1), then sign with your Solana wallet. Signing moves nothing and costs nothing. Holders only.</p>
+        <form class="composer" id="zForm" autocomplete="off">
+          <input id="zInput" type="text" spellcheck="false" placeholder="u1… your shielded Zcash address" aria-label="Your Zcash address">
+          <button class="btn btn-ink" type="submit">Check</button>
+        </form>
+        <div class="samples" id="zSamples"><span>Try:</span><button type="button" data-z="ua">A unified address</button><button type="button" data-z="t">A transparent one</button></div>
+        <div class="verdict" id="zVerdict" hidden></div>
+        <span class="kicker sign-k">What your wallet will sign</span>
+        <code class="memo" id="zMsg"></code>
+        <div class="run-row"><button class="btn btn-zec" id="signBtn" type="button" disabled>Sign and register</button><span class="reg-state" id="regState">Connect your wallet to sign.</span></div>
+        <div class="verdict" id="regVerdict" hidden></div>
+      </section>
+    </div>
+
+    <section class="card ledger books-card" aria-label="The books">
+      <div class="ledger-top">
+        <span class="tag"><span class="dot" id="booksDot"></span><span id="booksTag">The books</span></span>
+        <small class="muted" id="booksAt"></small>
+      </div>
+      <ul class="fees pair-grid" id="booksTotals"></ul>
+      <div class="round-table">
+        <table class="table books-table">
+          <caption class="sr">Every entry in the books</caption>
+          <thead><tr><th>Date</th><th>What</th><th>Amount</th><th>Evidence</th></tr></thead>
+          <tbody id="booksRows"><tr class="table-empty"><td colspan="4">No entries yet. The first is the first creator-fee claim.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card ledger rounds" id="rounds" aria-label="Holder rounds">
+      <div class="ledger-top"><span class="tag"><span class="dot" id="roundsDot"></span><span id="roundsTag">Holder rounds</span></span><small class="muted" id="roundsAt"></small></div>
+      <div class="round-table">
+        <table class="table">
+          <caption class="sr">Every holder round</caption>
+          <thead><tr><th>Round</th><th>Mined</th><th>Costs</th><th>To holders</th><th>Kept</th><th>Wallets paid</th></tr></thead>
+          <tbody id="roundRows"><tr class="table-empty"><td colspan="6">No round yet. The first comes a month after the machine starts hashing.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div>
+      <a class="brand" href="/" aria-label="ZFORGE home"><span class="roundel"><img src="/img/logo.png" alt="" width="256" height="256"></span><span class="word">ZFORGE</span></a>
+      <p style="margin:0;max-width:300px;line-height:1.6">Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.</p>
+      <button class="ca ca-foot" type="button" data-ca="full" hidden></button>
+    </div>
+    <div><h4>The operation</h4><ul><li><a href="/room">Mining room</a></li><li><a href="/numbers">Budget</a></li><li><a href="/books">Books</a></li><li><a href="/payouts">Payouts</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/before-you-buy">Before you buy</a></li><li><a href="https://support.bitmain.com/hc/en-us/articles/19259431024281-Z15-Pro-Specifications" target="_blank" rel="noopener">Z15 Pro specification</a></li><li><a href="https://github.com/bighorndev/zforge" target="_blank" rel="noopener">Open source on GitHub</a></li></ul></div>
+    <div><h4 data-x-head hidden>Follow</h4><ul data-x-head hidden><li><a data-x href="#" target="_blank" rel="noopener">X</a></li></ul><h4>Read live from</h4><ul><li><a href="https://zec.2miners.com" target="_blank" rel="noopener">2Miners ZEC pool</a></li><li><a href="https://blockchair.com/zcash" target="_blank" rel="noopener">Zcash on Blockchair</a></li><li><a href="https://solana.com" target="_blank" rel="noopener">Solana</a></li></ul></div>
+    <div class="fine"><span>ZFORGE is independent and not affiliated with BITMAIN, 2Miners, the Zcash Foundation, Electric Coin Company or pump.fun.</span><span>Mining output is not guaranteed and payouts can be zero. Nothing here is financial advice.</span></div>
+  </div>
+</footer>
+
+<script type="module" src="/js/room.js"></script>
+</body>
+</html>

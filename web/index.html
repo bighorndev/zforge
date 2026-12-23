@@ -8,28 +8,28 @@
 <meta name="theme-color" content="#101215">
 <meta property="og:title" content="ZFORGE · Your coin mines Zcash">
 <meta property="og:description" content="Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.">
-<meta property="og:image" content="img/og-logo.png">
+<meta property="og:image" content="/img/og-logo.png">
 <meta name="twitter:card" content="summary">
-<link rel="icon" type="image/png" href="img/favicon.png">
-<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="preload" href="fonts/rethink-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/site.css">
+<link rel="icon" type="image/png" href="/img/favicon.png">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+<link rel="preload" href="/fonts/rethink-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
 </head>
 <body class="home">
 <header class="bar" id="bar">
-  <a class="brand" href="#top" aria-label="ZFORGE home"><span class="roundel"><img src="img/logo.png" alt="" width="256" height="256"></span><span class="word">ZFORGE</span></a>
+  <a class="brand" href="/" aria-label="ZFORGE home"><span class="roundel"><img src="/img/logo.png" alt="" width="256" height="256"></span><span class="word">ZFORGE</span></a>
   <nav class="nav" aria-label="Sections">
-    <a href="#how">How it works</a>
-    <a href="#room">Mining room</a>
-    <a href="#numbers">Numbers</a>
-    <a href="#books">Books</a>
-    <a href="#payouts">Payouts</a>
+    <a href="/how-it-works">How it works</a>
+    <a href="/room">Mining room</a>
+    <a href="/numbers">Numbers</a>
+    <a href="/books">Books</a>
+    <a href="/payouts">Payouts</a>
   </nav>
   <div class="bar-end">
     <button class="ca" type="button" data-ca hidden></button>
     <a class="xbtn" data-x href="#" target="_blank" rel="noopener" aria-label="ZFORGE on X" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.730-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
     <a class="btn btn-outline gh" href="https://github.com/bighorndev/zforge" target="_blank" rel="noopener" aria-label="ZFORGE is open source: the code on GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>Open source</span></a>
-    <a class="btn btn-zec" href="#room">Mining room</a>
+    <a class="btn btn-zec" href="/room">Mining room</a>
   </div>
 </header>
 
@@ -42,8 +42,8 @@
         <h1 id="hero-title" class="in" style="--d:.12s">Your coin<br>mines Zcash.</h1>
         <p class="lede in" style="--d:.22s">Creator fees buy a real Zcash ASIC and pay for its power. The machine mines ZEC around the clock, and after costs a disclosed share goes to holders, in ZEC.</p>
         <div class="hero-cta in" style="--d:.3s">
-          <a class="btn btn-zec" href="#room">Enter the mining room</a>
-          <a class="btn btn-line" href="#how">How it works</a>
+          <a class="btn btn-zec" href="/room">Enter the mining room</a>
+          <a class="btn btn-line" href="/how-it-works">How it works</a>
         </div>
       </div>
     </div>
@@ -132,7 +132,7 @@
           <span class="eyebrow">The mining room</span>
           <h2 id="room-title">One machine, on camera.<br><em>Every number read live.</em></h2>
         </div>
-        <p id="roomLede">The camera, the machine's own readings, the pool account, the power meter and the ZEC it has paid. Each is read from its source, never typed in.</p>
+        <div class="head-side"><p id="roomLede">The camera, the machine's own readings, the pool account, the power meter and the ZEC it has paid. Each is read from its source, never typed in.</p><a class="btn btn-zec" href="/room">Open the mining room</a></div>
       </div>
       <div class="card room rv" id="roomCard">
         <div class="room-top">
@@ -295,7 +295,7 @@
 Wallet: your Solana wallet
 Zcash: u1…
 Time: when you sign</code>
-          <p class="fees-note">Registration opens with the first holder round, when there is mining to pay. Signing a message moves nothing and costs nothing.</p>
+          <div class="reg-go"><a class="btn btn-zec" href="/room">Register in the mining room</a><p class="fees-note">Connect your Solana wallet there and sign. Signing moves nothing and costs nothing. Holders only.</p></div>
         </div>
       </div>
       <div class="card ledger rounds rv" id="rounds">
@@ -338,8 +338,8 @@ Time: when you sign</code>
           <h2 id="close-title">Creator fees build the machines.<br>The machines mine Zcash.</h2>
           <p>Hardware, hashrate and ZEC distributions, tracked publicly.</p>
           <div class="btns">
-            <a class="btn btn-ink" href="#room">Enter the mining room</a>
-            <a class="btn btn-line" href="#numbers">Read the budget</a>
+            <a class="btn btn-ink" href="/room">Enter the mining room</a>
+            <a class="btn btn-line" href="/numbers">Read the budget</a>
           </div>
         </div>
         <canvas id="closeFan" width="360" height="360" aria-hidden="true"></canvas>
@@ -351,17 +351,17 @@ Time: when you sign</code>
 <footer class="foot">
   <div class="wrap">
     <div>
-      <a class="brand" href="#top" aria-label="ZFORGE home"><span class="roundel"><img src="img/logo.png" alt="" width="256" height="256"></span><span class="word">ZFORGE</span></a>
+      <a class="brand" href="/" aria-label="ZFORGE home"><span class="roundel"><img src="/img/logo.png" alt="" width="256" height="256"></span><span class="word">ZFORGE</span></a>
       <p style="margin:0;max-width:300px;line-height:1.6">Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.</p>
       <button class="ca ca-foot" type="button" data-ca="full" hidden></button>
     </div>
-    <div><h4>The operation</h4><ul><li><a href="#room">Mining room</a></li><li><a href="#numbers">Budget</a></li><li><a href="#books">Books</a></li><li><a href="#payouts">Payouts</a></li></ul></div>
-    <div><h4>Learn</h4><ul><li><a href="#how">How it works</a></li><li><a href="#before">Before you buy</a></li><li><a href="https://support.bitmain.com/hc/en-us/articles/19259431024281-Z15-Pro-Specifications" target="_blank" rel="noopener">Z15 Pro specification</a></li><li><a href="https://github.com/bighorndev/zforge" target="_blank" rel="noopener">Open source on GitHub</a></li></ul></div>
+    <div><h4>The operation</h4><ul><li><a href="/room">Mining room</a></li><li><a href="/numbers">Budget</a></li><li><a href="/books">Books</a></li><li><a href="/payouts">Payouts</a></li></ul></div>
+    <div><h4>Learn</h4><ul><li><a href="/how-it-works">How it works</a></li><li><a href="/before-you-buy">Before you buy</a></li><li><a href="https://support.bitmain.com/hc/en-us/articles/19259431024281-Z15-Pro-Specifications" target="_blank" rel="noopener">Z15 Pro specification</a></li><li><a href="https://github.com/bighorndev/zforge" target="_blank" rel="noopener">Open source on GitHub</a></li></ul></div>
     <div><h4 data-x-head hidden>Follow</h4><ul data-x-head hidden><li><a data-x href="#" target="_blank" rel="noopener">X</a></li></ul><h4>Read live from</h4><ul><li><a href="https://zec.2miners.com" target="_blank" rel="noopener">2Miners ZEC pool</a></li><li><a href="https://blockchair.com/zcash" target="_blank" rel="noopener">Zcash on Blockchair</a></li><li><a href="https://z.cash" target="_blank" rel="noopener">Zcash</a></li></ul></div>
     <div class="fine"><span>ZFORGE is independent and not affiliated with BITMAIN, 2Miners, the Zcash Foundation, Electric Coin Company or pump.fun.</span><span>Mining output is not guaranteed and payouts can be zero. Nothing here is financial advice.</span></div>
   </div>
 </footer>
 
-<script type="module" src="js/home.js"></script>
+<script type="module" src="/js/home.js"></script>
 </body>
 </html>
