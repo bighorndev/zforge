@@ -9,6 +9,11 @@ The machine mines ZEC around the clock. After power and hosting are paid, a disc
 holders, in shielded ZEC. The site is the machine's mining room: camera, hashrate, pool account, power draw, ZEC
 received and every payout, each read from its source.
 
+**The mining room is at [www.zforge.cash/room](https://www.zforge.cash/room).** Besides the machine, it reads the coin on
+Solana in your browser (mint, pump.fun curve, creator fees waiting), shows what any wallet holds and what that share
+would earn in a month at today's network, and lets a holder register the shielded Zcash address their payouts go to,
+by signing a plain message with their Solana wallet. Signing moves nothing and costs nothing.
+
 **Status: stage 1 of 5, fees fill the budget.** No machine has been bought yet. The room's engine is built and tested
 against a stand-in miner on the bench, and the site's "Rehearsal" switch shows the room running on it. Nothing in
 rehearsal is real: it is always labelled as such.
@@ -33,7 +38,7 @@ message with the holder's Solana wallet. Shares too small to send are owed, not 
 You need Node 22 or newer. There are no dependencies (only `scripts/icons.mjs` needs sharp: `npm i --no-save sharp`).
 
 ```
-npm test             26 checks: the money maths, the books, payout rounds, the miner readers, Zcash addresses
+npm test             30 checks: the money maths, the books, payout rounds, the miner readers, Zcash addresses, registration
 npm run room         the engine and site on http://127.0.0.1:11411
 npm run bench        a stand-in Z15 Pro: web pages on :11412 (login root/root), cgminer API on :11413
 npm run rehearse     rebuilds web/data/rehearsal.json from the bench and today's network
@@ -45,7 +50,15 @@ To read a real machine, set these before `npm run room`:
 MINER_HOST MINER_USER MINER_PASS MINER_DOOR (web or api) MINER_PORT   the Antminer
 POWER_KIND (shelly-switch or shelly-em1) POWER_HOST POWER_ID         the power meter
 CAMERA_URL                                                         a JPEG snapshot URL
+SOLANA_RPC_URL                                                     a paid Solana RPC, optional
+ALLOW_NON_HOLDERS=1                                                local testing only: register wallets that hold none
 ```
+
+Registration is `POST /api/register` with `{ wallet, zcash, at, signature }`; `GET /api/register?wallet=` says whether a
+wallet is registered. The server rebuilds the message, checks it is under ten minutes old, that the address is
+shielded, that the wallet signed it (Ed25519) and that the wallet holds the coin. The engine keeps registrations in
+`.room/registrations/`; the live site keeps them in a private Vercel Blob store (`BLOB_READ_WRITE_TOKEN`), one new file per
+registration, the newest one counting.
 
 The coin, the mining address, the hosting price and the split live in `room.config.json`. The books are
 `books.json` and `rounds.json`: an entry is accepted only with evidence anyone can check (a Solana signature, a Zcash
@@ -62,9 +75,12 @@ transaction id, or an invoice's SHA-256).
 | `src/pool.js` | Reads the 2Miners account of the mining address |
 | `src/room.js` | Builds the mining room from everything above. Stages move only on evidence |
 | `src/zaddr.js` | Zcash address rules, checked in the browser: only shielded addresses are accepted for payouts |
+| `src/coin.js` | The coin on Solana over plain JSON-RPC: is it live, its curve and creator, creator fees waiting, what a wallet holds |
+| `src/register.js` | Reads and verifies a signed payout-address registration |
+| `api/register.js` | The live site's registration function (Vercel) |
 | `engine/` | The local server: polls the machine, meter, camera, pool and network, keeps a day of history, serves the site |
 | `tools/bench-z15.mjs` | The stand-in miner the engine and tests are run against |
-| `web/` | The site. `scripts/publish.mjs` copies it with `src/` to a static host; the browser then reads the network, prices and pool itself |
+| `web/` | The site: the homepage (`index.html`, its sections at `/how-it-works`, `/numbers`, `/books`, `/payouts`, `/before-you-buy`) and the mining room dashboard (`room.html`, at `/room`). `scripts/publish.mjs` copies it with `src/` and `api/` to Vercel; the browser reads the network, prices, pool and coin itself |
 
 ## Sources
 
@@ -72,6 +88,7 @@ transaction id, or an invoice's SHA-256).
   (840 KSol/s, 2,780 W).
 - Network: [Blockchair](https://api.blockchair.com/zcash/stats) and [2Miners](https://zec.2miners.com/api/stats).
 - Prices: NEAR Intents 1Click.
+- Solana: public RPC (publicnode, then api.mainnet-beta).
 
 ## Before you buy
 
