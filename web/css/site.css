@@ -344,7 +344,7 @@ section { position: relative; }
 @media (max-width: 860px) {
   .bar { grid-template-columns: 1fr auto; }
   .nav { display: none; }
-  .bar .btn-outline { display: none; }
+  .bar .btn-outline:not(.gh) { display: none; }
   .hero { min-height: 0; display: flex; flex-direction: column; }
   .hero-copy { padding: 30px 0 0; }
   .orb { order: 2; position: relative; right: auto; top: auto; transform: none; width: 118vw; margin: -2vw 0 -14vw 4vw; }
@@ -390,7 +390,7 @@ section { position: relative; }
 .ca-foot:hover { border-color: var(--line-3); background: var(--well); }
 .ca-foot .ca-k, .ca-foot.is-copied svg { color: var(--zec-deep); }
 .app-foot .ca-foot { margin: 0 0 18px; }
-@media (max-width: 1240px) { .bar .btn-outline:not(#netBtn) { display: none; } }
+@media (max-width: 1240px) { .bar .btn-outline:not(#netBtn):not(.gh) { display: none; } }
 @media (max-width: 560px) {
   .bar .ca { padding: 0 13px; gap: 7px; }
   .bar .ca .ca-v { display: none; }
@@ -690,3 +690,9 @@ section { position: relative; }
 @keyframes hum { from { opacity: .55; transform: scale(.96); } to { opacity: 1; transform: scale(1.03); } }
 .close-card::after { display: none; }
 @media (prefers-reduced-motion: reduce) { .card::after, .orb::before { animation: none; } }
+/* open source: the GitHub button in the bar, words on wide screens, the mark alone on narrow ones */
+.bar .btn-outline.gh { display: inline-flex; align-items: center; gap: 8px; }
+.bar .gh svg { width: 16px; height: 16px; flex: none; }
+@media (max-width: 1240px) { .bar .btn-outline.gh { width: 42px; padding: 0; justify-content: center; } .bar .gh span { display: none; } }
+@media (max-width: 400px) { .bar .btn-outline.gh { width: 38px; } }
+@media (max-width: 380px) { .bar .btn-zec { padding: 0 11px; font-size: 13px; } .bar .brand .word { font-size: 15px; letter-spacing: .05em; } .bar-end { gap: 5px; } }
