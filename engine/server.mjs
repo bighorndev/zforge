@@ -7,6 +7,7 @@
 //   POWER_KIND POWER_HOST POWER_ID                           the meter
 //   CAMERA_URL                                               a JPEG snapshot URL (credentials allowed in it)
 //   SOLANA_RPC_URL                                           a paid RPC, optional
+//   ALLOW_NON_HOLDERS=1                                      local rehearsal only: register wallets that hold none
 import { createServer } from 'node:http';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync, readFileSync } from 'node:fs';
@@ -16,6 +17,9 @@ import os from 'node:os';
 import { buildRoom } from '../src/room.js';
 import { readMiner } from './miner.mjs';
 import * as src from './sources.mjs';
+import { readRegistration, verifyRegistration, record } from '../src/register.js';
+import { tokenBalance } from '../src/coin.js';
+import { isAddress } from '../src/chain.js';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const WEB = join(ROOT, 'web'), LIB = join(ROOT, 'src'), STATE = join(ROOT, '.room');
@@ -63,8 +67,39 @@ function room() {
 // five-minute points for the page
 const thin = (h) => h.filter((p, i) => i === h.length - 1 || Math.floor(p.t / 300_000) !== Math.floor((h[i + 1]?.t || 0) / 300_000));
 
+// the pages: the site at /, its sections at clean paths, the mining room (the dashboard) at /room
+const PAGES = { '/room': 'room.html', '/how-it-works': 'index.html', '/numbers': 'index.html', '/books': 'index.html', '/payouts': 'index.html', '/before-you-buy': 'index.html' };
+const MOVED = { '/dashboard': '/room', '/mining-room': '/room', '/room.html': '/room', '/index.html': '/' };
+const json = (res, code, body) => res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(body));
+const REG = join(STATE, 'registrations');
+
+async function register(req, res, url) {
+  if (req.method === 'GET') {
+    const w = url.searchParams.get('wallet') || '';
+    if (!isAddress(w)) return json(res, 400, { error: 'That is not a Solana wallet address.' });
+    try { const r = JSON.parse(await readFile(join(REG, w + '.json'), 'utf8')); return json(res, 200, { registered: true, at: r.at }); } catch { return json(res, 200, { registered: false }); }
+  }
+  if (req.method !== 'POST') return json(res, 405, { error: 'POST a signed registration.' });
+  let body = '';
+  for await (const chunk of req) { body += chunk; if (body.length > 4096) return json(res, 413, { error: 'Too long.' }); }
+  let reg;
+  try { reg = readRegistration(JSON.parse(body)); } catch (e) { return json(res, 400, { error: e.message }); }
+  if (!(await verifyRegistration(reg))) return json(res, 401, { error: 'The signature does not match this wallet.' });
+  const mint = cfg().coin?.ca;
+  let held = 0n;
+  try { held = await tokenBalance(reg.wallet, mint); } catch (e) { if (!env.ALLOW_NON_HOLDERS) return json(res, 502, { error: 'Could not read the wallet on Solana. Try again.' }); }
+  if (held === 0n && !env.ALLOW_NON_HOLDERS) return json(res, 403, { error: 'This wallet holds no ZFORGE yet. Registration is for holders.' });
+  await mkdir(REG, { recursive: true });
+  await writeFile(join(REG, reg.wallet + '.json'), JSON.stringify(record(reg, held), null, 2));
+  return json(res, 200, { registered: true, at: reg.at, zcash: reg.zcash });
+}
+
 createServer(async (req, res) => {
-  const path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  const url = new URL(req.url, 'http://x');
+  let path = decodeURIComponent(url.pathname);
+  if (path === '/api/register') { await register(req, res, url).catch((e) => json(res, 500, { error: e.message })); return; }
+  if (MOVED[path]) { res.writeHead(308, { location: MOVED[path] }).end(); return; }
+  if (PAGES[path]) path = '/' + PAGES[path];
   if (path === '/api/room') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(room()));
     return;
