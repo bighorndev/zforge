@@ -696,3 +696,50 @@ section { position: relative; }
 @media (max-width: 1240px) { .bar .btn-outline.gh { width: 42px; padding: 0; justify-content: center; } .bar .gh span { display: none; } }
 @media (max-width: 400px) { .bar .btn-outline.gh { width: 38px; } }
 @media (max-width: 380px) { .bar .btn-zec { padding: 0 11px; font-size: 13px; } .bar .brand .word { font-size: 15px; letter-spacing: .05em; } .bar-end { gap: 5px; } }
+
+/* ======================================================================= the mining room dashboard (/room) */
+.head-side { display: grid; gap: 18px; justify-items: start; }
+.reg-go { margin-top: 18px; display: grid; gap: 2px; justify-items: start; }
+.dash { padding-top: clamp(30px, 4.6vw, 60px); }
+.dash-head { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 430px); gap: 32px; align-items: end; margin-bottom: 26px; }
+.dash-head h1 { margin: 16px 0 0; font-size: clamp(38px, 4.6vw, 64px); line-height: 1.02; letter-spacing: -.045em; font-weight: 420; }
+.dash-head h1 em { font-style: normal; color: var(--muted); }
+.dash-head p { margin: 0; color: var(--soft); font-size: 15.5px; line-height: 1.6; }
+.dash-grid { margin-top: 14px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; align-items: start; }
+.dash .ledger { margin-top: 14px; }
+.p-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 26px; }
+.p-head .v-badge { margin-left: 0; }
+.v-badge:empty { display: none; }
+.kv { margin: 18px 0 0; display: grid; font-size: 14px; }
+.kv div { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 11px 0; border-top: 1px solid var(--line); min-width: 0; }
+.kv div:last-child { border-bottom: 1px solid var(--line); }
+.kv dt { color: var(--soft); white-space: nowrap; }
+.kv dd { margin: 0; font: 500 12.5px/1.6 var(--mono); color: var(--ink-2); text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.kv dd a { border-bottom: 1px solid var(--line-2); }
+.kv dd a:hover { border-color: var(--ink); }
+.big-num { margin-top: 18px; font: 400 clamp(42px, 4.6vw, 60px)/.95 var(--sans); letter-spacing: -.05em; }
+.big-num small { font: 600 14px var(--sans); color: var(--soft); margin-left: 6px; letter-spacing: -.01em; }
+.panel .fund { margin-top: 18px; }
+#shareList { margin-top: 18px; }
+#shareList .val small { font: 600 12.5px var(--sans); color: var(--soft); margin-left: 5px; letter-spacing: -.01em; }
+#shareList .small-val .muted { font: 500 11px var(--mono); color: var(--zec); margin-left: 4px; }
+.muted { color: var(--muted); }
+.reg-state { align-self: center; font-size: 13px; color: var(--soft); }
+#register .run-row { align-items: center; }
+#regVerdict { margin-top: 14px; }
+/* the wallet button and its menu */
+.bar-end { position: relative; }
+.wallet-btn .wdot { width: 7px; height: 7px; border-radius: 50%; background: var(--on-zec); opacity: .35; flex: none; }
+.wallet-btn.is-on { background: transparent; color: #fff; border-color: rgba(var(--zec-rgb), .7); box-shadow: none; font-family: var(--mono); font-weight: 500; font-size: 13px; }
+.wallet-btn.is-on:hover { background: rgba(var(--zec-rgb), .08); }
+.wallet-btn.is-on .wdot { background: var(--zec); opacity: 1; box-shadow: 0 0 8px rgba(var(--zec-rgb), .8); }
+.wmenu { position: absolute; top: calc(100% + 12px); right: 0; z-index: 60; width: min(280px, calc(100vw - 28px)); padding: 8px; display: grid; gap: 2px; border-radius: 18px; background: var(--paper); border: 1px solid var(--line-2); box-shadow: var(--shadow-lift); color: var(--ink); animation: rise .28s var(--ease) both; }
+.wmenu p { margin: 6px 10px 8px; font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+.wmenu button, .wmenu a { display: flex; align-items: center; width: 100%; height: 42px; padding: 0 12px; border: 0; border-radius: 12px; background: transparent; font-size: 14px; font-weight: 600; text-align: left; color: var(--ink); }
+.wmenu button:hover, .wmenu a:hover, .wmenu button:focus-visible, .wmenu a:focus-visible { background: var(--paper-2); outline: 0; }
+@media (max-width: 1080px) { .dash-grid { grid-template-columns: 1fr; } }
+@media (max-width: 860px) { .dash-head { grid-template-columns: 1fr; gap: 14px; } }
+@media (max-width: 560px) {
+  .bar .wallet-btn .wdot { display: none; }
+  .kv dd { white-space: normal; overflow-wrap: anywhere; }
+}
