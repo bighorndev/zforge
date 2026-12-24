@@ -1,6 +1,6 @@
 # ZFORGE
 
-**[www.zforge.cash](https://www.zforge.cash)** · [@zforgedotcash on X](https://x.com/zforgedotcash) · CA `98PMW2NNnnYWeojLVMh4J4WmT8PaYoApXBhtXqwPpump`
+**[www.zforge.cash](https://www.zforge.cash)** · [@zforgecash on X](https://x.com/zforgecash) · CA `98PMW2NNnnYWeojLVMh4J4WmT8PaYoApXBhtXqwPpump`
 
 Creator fees build the machines. The machines mine Zcash. Hardware, hashrate and ZEC distributions tracked publicly.
 
