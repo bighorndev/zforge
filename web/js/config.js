@@ -5,7 +5,7 @@
 // FORGE: the creator every coin launched from the mining room names. Empty means whoever created $ZFORGE, read from
 // its pump.fun curve, so its fees and theirs land in one creator vault.
 export const CA = 'D7ptQppaNSMreo4fPHZJoDYkm2csnh4f9KrEGoKspump';
-export const X = '';
+export const X = 'https://x.com/zforgedotcash';
 export const MINING = '';
 export const ROOM = '/api/room';
 export const FORGE = '';
